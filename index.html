@@ -691,12 +691,16 @@
             // イラストACの画像がある建物は画像で表示（土地ごとに絵柄を変える）
             const imgList = BUILDING_IMAGES[id];
             if (imgList && imgList.length) {
-                const src = imgList[Math.abs(seed || 0) % imgList.length];
+                const variant = Math.abs(seed || 0) % imgList.length;
+                const src = imgList[variant];
+                // 絵柄によって建物の中心がずれるものは位置を補正する
+                const offsets = { 'mansion-1': [9, 3], 'mansion-0': [0, 2] };
+                const [ox, oy] = offsets[`${id}-${variant}`] || [0, 0];
                 const sizes = { tree: [42, 50], house: [58, 52], mansion: [56, 52], factory: [60, 54],
                     library: [54, 52], building: [50, 66], tower: [46, 74], school: [62, 54],
                     shop: [56, 50], station: [62, 44], hospital: [54, 52], park: [58, 42], parking: [58, 46] };
                 const [iw, ih] = sizes[id] || [84, 84];
-                return `<image href="${src}" x="${x - iw / 2}" y="${y + 14 - ih}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMax meet"/>`;
+                return `<image href="${src}" x="${x - iw / 2 + ox}" y="${y + 14 - ih + oy}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMax meet"/>`;
             }
             const box = (w, d, ht, left, right, top) => `
                 <polygon points="${x - w},${y - ht} ${x},${y - ht + d / 2} ${x},${y + d / 2} ${x - w},${y}" fill="${left}"/>
