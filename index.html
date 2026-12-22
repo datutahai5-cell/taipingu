@@ -136,6 +136,50 @@
             </div>
         </section>
 
+
+        <!-- 1.5 モード選択画面 -->
+        <section id="screen-mode" class="w-full hidden flex-col items-center gap-4">
+            <div class="w-full max-w-2xl bg-amber-50/95 rounded-3xl p-5 sm:p-8 shadow-xl border-4 border-amber-200 text-center">
+                <div id="modeEmoji" class="text-6xl mb-2">🐌</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-1">
+                    <span id="modeRank">30級</span>
+                    <span id="modeTitle" class="text-lg sm:text-2xl text-slate-600">ホームポジションの単キー</span>
+                </h2>
+                <p id="modeRecord" class="text-sm font-bold text-amber-600 mb-4"></p>
+
+                <div class="bg-white rounded-2xl border-2 border-amber-200 p-4 mb-6 inline-block text-left">
+                    <div class="flex items-center gap-6 font-black">
+                        <span class="text-pink-600">速さ</span>
+                        <span class="text-slate-700">1分間に <span id="modeTargetSpeed">10</span>文字</span>
+                    </div>
+                    <div class="flex items-center gap-6 font-black mt-1">
+                        <span class="text-sky-600">正確さ</span>
+                        <span class="text-slate-700"><span id="modeTargetAccuracy">90</span>%</span>
+                    </div>
+                    <p class="text-xs font-bold text-slate-400 mt-2">試合でこの成績をこえたら勝ち！</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <button onclick="startLevel(selectedRank, 'jishu')" class="btn-pop bg-emerald-400 hover:bg-emerald-500 text-white rounded-2xl px-4 py-4 shadow">
+                        <div class="text-xl font-black">自主トレ</div>
+                        <div class="text-xs font-bold opacity-90 mt-1">キーの場所を見ながら<br>ゆっくり練習</div>
+                    </button>
+                    <button onclick="startLevel(selectedRank, 'renshu')" class="btn-pop bg-purple-400 hover:bg-purple-500 text-white rounded-2xl px-4 py-4 shadow">
+                        <div class="text-xl font-black">練習試合</div>
+                        <div class="text-xs font-bold opacity-90 mt-1">キー表示なしで<br>本番の練習</div>
+                    </button>
+                    <button onclick="startLevel(selectedRank, 'shiai')" class="btn-pop bg-sky-500 hover:bg-sky-600 text-white rounded-2xl px-4 py-4 shadow">
+                        <div class="text-xl font-black">試合</div>
+                        <div class="text-xs font-bold opacity-90 mt-1">本番！成績が出て<br>星がもらえる</div>
+                    </button>
+                </div>
+
+                <button onclick="showScreen('map')" class="mt-5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black px-5 py-2.5 rounded-2xl text-sm">
+                    ◀ マップにもどる
+                </button>
+            </div>
+        </section>
+
         <!-- 2. プレイ画面 -->
         <section id="screen-play" class="w-full hidden flex-col items-center gap-3">
             <!-- ステータスバー -->
@@ -147,6 +191,7 @@
                     <div>
                         <span id="playLevelBadge" class="inline-block bg-sky-500 text-white font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg">30級</span>
                         <span id="playLevelTitle" class="font-black text-slate-700 text-sm sm:text-base ml-1">ホームポジション</span>
+                        <span id="playModeBadge" class="inline-block bg-emerald-500 text-white font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg ml-1">自主トレ</span>
                     </div>
                 </div>
                 <div class="flex items-center gap-3 sm:gap-5 text-sm sm:text-base font-black">
@@ -196,8 +241,8 @@
                 </p>
             </div>
 
-            <!-- ビジュアルキーボードガイド -->
-            <div class="w-full bg-white/85 rounded-2xl p-2 sm:p-4 shadow-lg border-2 border-white">
+            <!-- ビジュアルキーボードガイド（自主トレのみ表示） -->
+            <div id="keyboardGuide" class="w-full bg-white/85 rounded-2xl p-2 sm:p-4 shadow-lg border-2 border-white">
                 <div id="virtualKeyboard" class="flex flex-col gap-1 sm:gap-1.5 items-center select-none">
                     <!-- JSでキーボードを描画 -->
                 </div>
@@ -237,6 +282,16 @@
                     <div class="bg-pink-50 rounded-2xl p-3 border-2 border-pink-100">
                         <div class="text-[10px] sm:text-xs font-bold text-pink-600">スコア</div>
                         <div id="resScore" class="text-lg sm:text-xl font-black text-slate-800">1200</div>
+                    </div>
+                </div>
+
+                <!-- 試合の成績（試合のみ表示） -->
+                <div id="matchResult" class="hidden mb-6">
+                    <div id="matchWinLose" class="text-4xl font-black text-red-500 mb-3">WIN</div>
+                    <div class="bg-sky-50 rounded-2xl p-4 border-2 border-sky-100 text-left font-black text-slate-700">
+                        <div class="flex justify-between"><span class="text-pink-600">速さ</span><span>1分間に <span id="resSpeed">0</span>文字（目標 <span id="resTargetSpeed">10</span>文字）</span></div>
+                        <div class="flex justify-between mt-1"><span class="text-sky-600">正確さ</span><span><span id="resAccuracy2">0</span>%（目標 <span id="resTargetAccuracy">90</span>%）</span></div>
+                        <div id="resWeak" class="mt-2 text-sm text-red-500"></div>
                     </div>
                 </div>
 
@@ -488,6 +543,17 @@
         let progressData = {}; // { 30: { stars: 3, bestScore: 1200 }, ... }
 
         let currentLevel = null;
+        let currentMode = 'jishu'; // jishu=自主トレ / renshu=練習試合 / shiai=試合
+        let selectedRank = 30;
+        let weakChars = {}; // 苦手な文字のカウント
+        const MODE_LABELS = { jishu: '自主トレ', renshu: '練習試合', shiai: '試合' };
+        // 試合の目標：30級は1分間に10文字・正確さ90%（写真の例）、級が上がるほど速く
+        function matchTarget(rank) {
+            return {
+                speed: 10 + (30 - rank) * 5,
+                accuracy: rank <= 5 ? 95 : 90
+            };
+        }
         let currentWordIdx = 0;
         let typedIndex = 0;
         let combo = 0;
@@ -520,6 +586,8 @@
         // ==========================================
         function showScreen(name) {
             document.getElementById('screen-map').classList.add('hidden');
+            document.getElementById('screen-mode').classList.add('hidden');
+            document.getElementById('screen-mode').classList.remove('flex');
             document.getElementById('screen-play').classList.add('hidden');
             document.getElementById('screen-result').classList.add('hidden');
 
@@ -527,6 +595,9 @@
             if (name === 'play') {
                 document.getElementById('screen-play').classList.add('flex');
                 isPlaying = true;
+            } else if (name === 'mode') {
+                document.getElementById('screen-mode').classList.add('flex');
+                isPlaying = false;
             } else {
                 isPlaying = false;
             }
@@ -547,7 +618,7 @@
                 if (isCleared) clearedCount++;
 
                 const card = document.createElement('button');
-                card.onclick = () => startLevel(lvl.rank);
+                card.onclick = () => openModeSelect(lvl.rank);
                 
                 // 色分け
                 let colorClass = 'bg-white border-sky-200 hover:border-sky-400';
@@ -784,12 +855,32 @@
         // ==========================================
         function startNextUncleared() {
             const nextLvl = LEVELS.find(l => !progressData[l.rank]) || LEVELS[LEVELS.length - 1];
-            startLevel(nextLvl.rank);
+            openModeSelect(nextLvl.rank);
         }
 
-        function startLevel(rank) {
+        function openModeSelect(rank) {
+            const lvl = LEVELS.find(l => l.rank === rank);
+            if (!lvl) return;
+            selectedRank = rank;
+            const target = matchTarget(rank);
+            document.getElementById('modeEmoji').textContent = lvl.emoji;
+            document.getElementById('modeRank').textContent = `${rank}級`;
+            document.getElementById('modeTitle').textContent = lvl.title;
+            document.getElementById('modeTargetSpeed').textContent = target.speed;
+            document.getElementById('modeTargetAccuracy').textContent = target.accuracy;
+            const record = progressData[rank];
+            document.getElementById('modeRecord').textContent = record
+                ? `試合の記録：${'⭐'.repeat(record.stars)}${'☆'.repeat(3 - record.stars)}`
+                : '試合はまだクリアしていないよ';
+            showScreen('mode');
+        }
+
+        function startLevel(rank, mode) {
             currentLevel = LEVELS.find(l => l.rank === rank);
             if (!currentLevel) return;
+            currentMode = mode || 'jishu';
+            selectedRank = rank;
+            weakChars = {};
 
             currentWordIdx = 0;
             typedIndex = 0;
@@ -802,6 +893,16 @@
 
             document.getElementById('playLevelBadge').textContent = `${currentLevel.rank}級`;
             document.getElementById('playLevelTitle').textContent = currentLevel.title;
+            const modeBadge = document.getElementById('playModeBadge');
+            modeBadge.textContent = MODE_LABELS[currentMode];
+            modeBadge.className = 'inline-block text-white font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg ml-1 ' +
+                (currentMode === 'jishu' ? 'bg-emerald-500' : currentMode === 'renshu' ? 'bg-purple-500' : 'bg-sky-600');
+            // 自主トレだけキー表示あり。練習試合・試合はキー表示なし
+            const showGuide = currentMode === 'jishu';
+            document.getElementById('keyboardGuide').classList.toggle('hidden', !showGuide);
+            // 練習試合・試合は打った文字だけ表示（次に打つキーは出さない）
+            document.getElementById('romajiCurrent').classList.toggle('hidden', !showGuide);
+            document.getElementById('romajiRest').classList.toggle('hidden', !showGuide);
 
             showScreen('play');
             updateQuestionDisplay();
@@ -871,8 +972,12 @@
                 }
                 updateQuestionDisplay();
             } else {
-                // ミス
+                // ミス（苦手な文字として記録）
                 missKeys++;
+                if (inputStates.length) {
+                    const kana = currentUnits[inputStates[0].unit].kana;
+                    weakChars[kana] = (weakChars[kana] || 0) + 1;
+                }
                 combo = 0;
                 const card = document.getElementById('questionCard');
                 card.classList.remove('animate-shake');
@@ -887,30 +992,59 @@
             highlightKey(null);
             document.getElementById('progressBar').style.width = '100%';
 
-            const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+            const elapsedSec = (Date.now() - startTime) / 1000;
+            const elapsed = elapsedSec.toFixed(1);
             const accuracy = totalKeys > 0 ? Math.max(0, Math.round(((totalKeys - missKeys) / totalKeys) * 100)) : 100;
+            const correctKeys = totalKeys - missKeys;
+            const speed = elapsedSec > 0 ? Math.round(correctKeys / elapsedSec * 60) : 0;
 
             // 星評価の決定
             let stars = 1;
             if (accuracy >= 95) stars = 3;
             else if (accuracy >= 80) stars = 2;
 
-            // 記録更新
-            const prev = progressData[currentLevel.rank];
-            if (!prev || stars > prev.stars || score > prev.bestScore) {
-                progressData[currentLevel.rank] = {
-                    stars: Math.max(stars, prev ? prev.stars : 0),
-                    bestScore: Math.max(score, prev ? prev.bestScore : 0)
-                };
-                saveProgress();
+            const target = matchTarget(currentLevel.rank);
+            const isWin = speed >= target.speed && accuracy >= target.accuracy;
+
+            // 記録（星・クリア）は試合のときだけ残す
+            if (currentMode === 'shiai') {
+                const prev = progressData[currentLevel.rank];
+                if (!prev || stars > prev.stars || score > prev.bestScore) {
+                    progressData[currentLevel.rank] = {
+                        stars: Math.max(stars, prev ? prev.stars : 0),
+                        bestScore: Math.max(score, prev ? prev.bestScore : 0)
+                    };
+                    saveProgress();
+                }
             }
 
             // 結果画面の反映
-            document.getElementById('resultSub').textContent = `${currentLevel.rank}級「${currentLevel.title}」クリア！`;
-            document.getElementById('resultStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+            const modeLabel = MODE_LABELS[currentMode];
+            document.getElementById('resultSub').textContent =
+                `${currentLevel.rank}級「${currentLevel.title}」${modeLabel}クリア！`;
+            document.getElementById('resultStars').textContent =
+                currentMode === 'shiai' ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '';
             document.getElementById('resTime').textContent = `${elapsed}秒`;
             document.getElementById('resAccuracy').textContent = `${accuracy}%`;
             document.getElementById('resScore').textContent = score;
+
+            // 試合の成績表示
+            const matchBox = document.getElementById('matchResult');
+            if (currentMode === 'shiai') {
+                matchBox.classList.remove('hidden');
+                const wl = document.getElementById('matchWinLose');
+                wl.textContent = isWin ? 'WIN' : 'LOSE';
+                wl.className = 'text-4xl font-black mb-3 ' + (isWin ? 'text-red-500' : 'text-slate-400');
+                document.getElementById('resSpeed').textContent = speed;
+                document.getElementById('resTargetSpeed').textContent = target.speed;
+                document.getElementById('resAccuracy2').textContent = accuracy;
+                document.getElementById('resTargetAccuracy').textContent = target.accuracy;
+                const weak = Object.entries(weakChars).sort((a, b) => b[1] - a[1]).slice(0, 3).map(e => e[0]);
+                document.getElementById('resWeak').textContent = weak.length
+                    ? `苦手な文字：${weak.join('・')}` : 'ミスなし！すごい！';
+            } else {
+                matchBox.classList.add('hidden');
+            }
 
             // 1級の場合は「つぎの級へ」ボタンを隠す
             const nextBtn = document.getElementById('btnNextLevel');
@@ -928,12 +1062,12 @@
         }
 
         function retryLevel() {
-            if (currentLevel) startLevel(currentLevel.rank);
+            if (currentLevel) startLevel(currentLevel.rank, currentMode);
         }
 
         function goNextLevel() {
             if (currentLevel && currentLevel.rank > 1) {
-                startLevel(currentLevel.rank - 1);
+                startLevel(currentLevel.rank - 1, currentMode);
             } else {
                 showScreen('map');
             }
