@@ -711,24 +711,25 @@
         function renderTown() {
             updateCoinDisplay();
             // 街シーン（森・道路・土地・建物）
-            // 区画は道路をはさんで並ぶ。土地96×48、区画の間隔108×54で、すき間が道になる
+            // 写真のイメージ：外周の環状道路＋十字の道で4つのブロックに分け、区画の線は出さない
             const W = 820, H = 540, cx = W / 2;
-            const tileW = 96, tileH = 48, cols = 6, rows = 4;
-            const stepX = 54, stepY = 27;
-            // col・rowは小数も可（道の中心線を引くため）
+            const tileW = 84, tileH = 42, cols = 6, rows = 4;
+            const stepX = 46, stepY = 23;
+            // ブロックの境目（3列目と4列目、2行目と3行目の間）に道の分だけすき間を空ける
+            const gapCol = (col) => col + (col >= 3 ? 1.2 : 0);
+            const gapRow = (row) => row + (row >= 2 ? 1.2 : 0);
             const gridPoint = (col, row) => ({
-                x: cx - stepX + (col - row) * stepX,
-                y: 162 + (col + row) * stepY
+                x: 385 + (col - row) * stepX,
+                y: 161 + (col + row) * stepY
             });
-            const plotCenter = (i) => gridPoint(i % cols, Math.floor(i / cols));
+            const plotCenter = (i) => gridPoint(gapCol(i % cols), gapRow(Math.floor(i / cols)));
             // 森の木（決まった並びで散らす）
             let seed = 42;
             const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
             let forest = '';
             for (let i = 0; i < 170; i++) {
                 const tx = 14 + rand() * (W - 28), ty = 16 + rand() * (H - 32);
-                // 街の区画の中は避ける
-                const inTown = Math.abs(tx - cx) / 300 + Math.abs(ty - 270) / 190 < 1;
+                const inTown = Math.abs(tx - cx) / 340 + Math.abs(ty - 270) / 205 < 1;
                 if (inTown) continue;
                 const r = 9 + rand() * 9;
                 const greens = ['#2e7d32', '#388e3c', '#43a047', '#558b2f', '#689f38'];
@@ -737,35 +738,29 @@
                            <circle cx="${tx}" cy="${ty}" r="${r}" fill="${g}"/>
                            <circle cx="${tx - r * 0.35}" cy="${ty - r * 0.3}" r="${r * 0.45}" fill="rgba(255,255,255,0.16)"/>`;
             }
-            // 街全体の地面（アスファルト）。区画のすき間がそのまま道になる
-            const corner = (col, row, dx, dy) => { const q = gridPoint(col, row); return `${q.x + dx},${q.y + dy}`; };
-            const townPoly = [
-                corner(0, 0, 0, -tileH / 2 - 14), corner(cols - 1, 0, tileW / 2 + 28, 14),
-                corner(cols - 1, rows - 1, 0, tileH / 2 + 14), corner(0, rows - 1, -tileW / 2 - 28, -14)
-            ].join(' ');
-            // 道の中心線（区画と区画の真ん中）
-            let roadLines = '';
-            for (let r = 0; r < rows - 1; r++) {
-                const a = gridPoint(-0.75, r + 0.5), b = gridPoint(cols - 0.25, r + 0.5);
-                roadLines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f5f5f5" stroke-width="3" stroke-dasharray="14 12" opacity="0.9"/>`;
-            }
-            for (let c = 0; c < cols - 1; c++) {
-                const a = gridPoint(c + 0.5, -0.75), b = gridPoint(c + 0.5, rows - 0.25);
-                roadLines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f5f5f5" stroke-width="3" stroke-dasharray="14 12" opacity="0.9"/>`;
-            }
-            // 土地タイルと建物（奥から手前へ描く）
-            const order = [...Array(TOWN_PLOTS).keys()].sort((a, b) => {
-                const pa = plotCenter(a), pb = plotCenter(b);
-                return pa.y - pb.y;
-            });
+            const poly = (pts) => pts.map(([c, r]) => { const q = gridPoint(c, r); return `${q.x},${q.y}`; }).join(' ');
+            // 外周道路（アスファルト）と内側の芝生
+            const roadPoly = poly([[-0.9, -0.9], [7.1, -0.9], [7.1, 5.1], [-0.9, 5.1]]);
+            const grassPoly = poly([[-0.35, -0.35], [6.55, -0.35], [6.55, 4.55], [-0.35, 4.55]]);
+            // 十字の道（ブロックの境目）
+            const roadLine = (c1, r1, c2, r2) => {
+                const a = gridPoint(c1, r1), b = gridPoint(c2, r2);
+                return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#616161" stroke-width="30"/>
+                        <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f5f5f5" stroke-width="3" stroke-dasharray="14 12" opacity="0.9"/>`;
+            };
+            const crossRoads = roadLine(3.1, -0.35, 3.1, 4.55) + roadLine(-0.35, 2.1, 6.55, 2.1);
+            // 外周道路の中心線
+            const ringLine = `<polygon points="${poly([[-0.62, -0.62], [6.82, -0.62], [6.82, 4.82], [-0.62, 4.82]])}"
+                fill="none" stroke="#f5f5f5" stroke-width="3" stroke-dasharray="14 12" opacity="0.9"/>`;
+            // 土地（空き地はうっすら破線だけ）と建物（奥から手前へ）
+            const order = [...Array(TOWN_PLOTS).keys()].sort((a, b) => plotCenter(a).y - plotCenter(b).y);
             let tiles = '', buildingsSvg = '';
             order.forEach(i => {
                 const { x, y } = plotCenter(i);
-                const col = i % cols, row = Math.floor(i / cols);
                 const b = BUILDINGS.find(v => v.id === townData.plots[i]);
-                const fill = b ? '#a9bd63' : ((col + row) % 2 ? '#b7c96e' : '#c2d47a');
                 tiles += `<polygon points="${x},${y - tileH / 2} ${x + tileW / 2},${y} ${x},${y + tileH / 2} ${x - tileW / 2},${y}"
-                    fill="${fill}" stroke="#e8e4d8" stroke-width="3" stroke-linejoin="round"
+                    fill="${b ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.05)'}"
+                    stroke="rgba(255,255,255,${b ? '0.25' : '0.45'})" stroke-width="1.5" stroke-dasharray="${b ? '0' : '6 5'}"
                     style="cursor:pointer" onclick="tapPlot(${i})"><title>${b ? b.name : '空いている土地'}</title></polygon>`;
                 if (b) buildingsSvg += `<g style="cursor:pointer" onclick="tapPlot(${i})">${isoBuilding(b.id, x, y + 6, i)}</g>`;
             });
@@ -773,8 +768,10 @@
             <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="まちの様子">
                 <rect width="${W}" height="${H}" fill="#b3c26b"/>
                 ${forest}
-                <polygon points="${townPoly}" fill="#616161" stroke="#9e9e9e" stroke-width="8" stroke-linejoin="round"/>
-                ${roadLines}
+                <polygon points="${roadPoly}" fill="#616161" stroke="#9e9e9e" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="${grassPoly}" fill="#aec465"/>
+                ${crossRoads}
+                ${ringLine}
                 ${tiles}
                 ${buildingsSvg}
             </svg>`;
