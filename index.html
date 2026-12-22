@@ -158,8 +158,8 @@
                 </div>
                 <p class="text-xs sm:text-sm font-bold text-slate-500 mb-3">タイピングでもらったコインで、たてものをたてよう！ たてものをえらんで、空いている土地をタップしてね。</p>
 
-                <!-- 街の土地（6×4） -->
-                <div id="townGrid" class="grid grid-cols-6 gap-1.5 sm:gap-2 bg-emerald-200/70 rounded-2xl p-2 sm:p-3 border-2 border-emerald-300 mb-4"></div>
+                <!-- 街の様子（アイソメトリック表示） -->
+                <div id="townScene" class="rounded-2xl overflow-hidden border-2 border-emerald-300 mb-4 shadow-inner"></div>
 
                 <!-- 建物カタログ -->
                 <div id="buildingCatalog" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
@@ -614,20 +614,140 @@
             renderTown();
             showScreen('town');
         }
+        // アイソメトリックな建物の絵（SVG）
+        function isoBuilding(id, x, y) {
+            const shadow = `<ellipse cx="${x}" cy="${y + 4}" rx="34" ry="10" fill="rgba(0,0,0,0.18)"/>`;
+            const box = (w, d, ht, left, right, top) => `
+                <polygon points="${x - w},${y - ht} ${x},${y - ht + d / 2} ${x},${y + d / 2} ${x - w},${y}" fill="${left}"/>
+                <polygon points="${x + w},${y - ht} ${x},${y - ht + d / 2} ${x},${y + d / 2} ${x + w},${y}" fill="${right}"/>
+                <polygon points="${x},${y - ht - d / 2} ${x + w},${y - ht} ${x},${y - ht + d / 2} ${x - w},${y - ht}" fill="${top}"/>`;
+            const roof = (w, d, ht, rise, c1, c2) => `
+                <polygon points="${x - w - 4},${y - ht} ${x},${y - ht - rise} ${x},${y - ht + d / 2 + 4}" fill="${c1}"/>
+                <polygon points="${x + w + 4},${y - ht} ${x},${y - ht - rise} ${x},${y - ht + d / 2 + 4}" fill="${c2}"/>`;
+            const win = (dx, dy) => `<rect x="${x + dx}" y="${y + dy}" width="7" height="9" rx="1" fill="#ffe9a8" stroke="#8a6d3b" stroke-width="0.7"/>`;
+            switch (id) {
+                case 'tree': return shadow + `
+                    <rect x="${x - 3}" y="${y - 16}" width="6" height="18" fill="#8a5a2b"/>
+                    <circle cx="${x}" cy="${y - 34}" r="20" fill="#2e7d32"/>
+                    <circle cx="${x - 14}" cy="${y - 22}" r="13" fill="#43a047"/>
+                    <circle cx="${x + 14}" cy="${y - 22}" r="13" fill="#388e3c"/>
+                    <circle cx="${x - 5}" cy="${y - 40}" r="6" fill="#66bb6a"/>`;
+                case 'flower': return shadow + `
+                    <polygon points="${x},${y - 22} ${x + 36},${y - 4} ${x},${y + 14} ${x - 36},${y - 4}" fill="#7cb342"/>
+                    ${[[-18,-8,'#ef5350'],[0,-14,'#ab47bc'],[18,-8,'#ffa726'],[-9,2,'#ec407a'],[10,3,'#ffee58'],[0,-4,'#ffffff']]
+                        .map(([dx,dy,c]) => `<circle cx="${x + dx}" cy="${y + dy}" r="5" fill="${c}"/><circle cx="${x + dx}" cy="${y + dy}" r="2" fill="#fff59d"/>`).join('')}`;
+                case 'house': return shadow + box(30, 30, 26, '#f5e6c8', '#e8d3a8', '#d9c08a')
+                    + roof(30, 30, 26, 22, '#c62828', '#e53935')
+                    + `<rect x="${x - 5}" y="${y - 14}" width="10" height="16" rx="4" fill="#6d4c41"/>`
+                    + win(-22, -20) + win(13, -20);
+                case 'shop': return shadow + box(32, 30, 24, '#e3f2fd', '#bbdefb', '#90caf9')
+                    + `<polygon points="${x - 36},${y - 24} ${x},${y - 6} ${x + 36},${y - 24} ${x},${y - 42}" fill="#1565c0"/>
+                       <polygon points="${x - 30},${y - 12} ${x},${y + 3} ${x + 30},${y - 12} ${x + 30},${y - 6} ${x},${y + 9} ${x - 30},${y - 6}" fill="#ef5350"/>
+                       <rect x="${x - 12}" y="${y - 34}" width="24" height="10" rx="2" fill="#fff" stroke="#1565c0"/>
+                       <text x="${x}" y="${y - 26}" font-size="8" font-weight="bold" fill="#1565c0" text-anchor="middle">お店</text>`
+                    + win(-22, -8) + win(13, -8);
+                case 'park': return shadow + `
+                    <polygon points="${x},${y - 24} ${x + 38},${y - 5} ${x},${y + 14} ${x - 38},${y - 5}" fill="#8bc34a"/>
+                    <ellipse cx="${x}" cy="${y - 5}" rx="22" ry="11" fill="#4fc3f7"/>
+                    <ellipse cx="${x}" cy="${y - 7}" rx="15" ry="7" fill="#81d4fa"/>
+                    <path d="M ${x} ${y - 34} Q ${x - 10} ${y - 16} ${x - 13} ${y - 8} M ${x} ${y - 34} Q ${x + 10} ${y - 16} ${x + 13} ${y - 8} M ${x} ${y - 34} L ${x} ${y - 9}" stroke="#e1f5fe" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    <circle cx="${x - 28}" cy="${y - 12}" r="8" fill="#43a047"/><circle cx="${x + 28}" cy="${y - 12}" r="8" fill="#2e7d32"/>`;
+                case 'school': return shadow + box(36, 32, 34, '#fff3e0', '#ffe0b2', '#ffcc80')
+                    + roof(36, 32, 34, 14, '#6d4c41', '#8d6e63')
+                    + `<rect x="${x - 9}" y="${y - 62}" width="18" height="18" fill="#fff8e1" stroke="#8d6e63"/>
+                       <circle cx="${x}" cy="${y - 53}" r="6" fill="#fff" stroke="#5d4037"/>
+                       <path d="M ${x} ${y - 53} L ${x} ${y - 57} M ${x} ${y - 53} L ${x + 4} ${y - 53}" stroke="#5d4037" stroke-width="1.4"/>`
+                    + win(-28, -28) + win(-14, -24) + win(8, -24) + win(22, -28) + win(-28, -12) + win(22, -12);
+                case 'hospital': return shadow + box(32, 30, 40, '#ffffff', '#eceff1', '#cfd8dc')
+                    + `<rect x="${x - 4}" y="${y - 56}" width="8" height="22" fill="#e53935"/>
+                       <rect x="${x - 11}" y="${y - 49}" width="22" height="8" fill="#e53935"/>`
+                    + win(-24, -34) + win(14, -34) + win(-24, -20) + win(14, -20)
+                    + `<rect x="${x - 6}" y="${y - 14}" width="12" height="16" fill="#90a4ae"/>`;
+                case 'station': return shadow + box(36, 26, 20, '#eceff1', '#cfd8dc', '#b0bec5')
+                    + roof(36, 26, 20, 12, '#37474f', '#546e7a')
+                    + `<g><rect x="${x - 38}" y="${y + 2}" width="76" height="14" rx="6" fill="#26a69a"/>
+                       <rect x="${x - 38}" y="${y + 10}" width="76" height="3" fill="#00796b"/>
+                       ${[-30,-16,-2,12,26].map(dx => `<rect x="${x + dx}" y="${y + 5}" width="9" height="6" rx="1" fill="#e0f2f1"/>`).join('')}
+                       <circle cx="${x - 26}" cy="${y + 18}" r="4" fill="#37474f"/><circle cx="${x + 26}" cy="${y + 18}" r="4" fill="#37474f"/></g>`;
+                case 'ferris': {
+                    const cabins = [0,45,90,135,180,225,270,315].map((a, i) => {
+                        const rad = a * Math.PI / 180;
+                        const cx = x + 34 * Math.cos(rad), cy = y - 52 + 34 * Math.sin(rad);
+                        const colors = ['#ef5350','#ffa726','#ffee58','#66bb6a','#42a5f5','#ab47bc','#ec407a','#26a69a'];
+                        return `<rect x="${cx - 6}" y="${cy - 2}" width="12" height="10" rx="3" fill="${colors[i]}"/>`;
+                    }).join('');
+                    const spokes = [0,45,90,135].map(a => {
+                        const rad = a * Math.PI / 180;
+                        return `<line x1="${x - 34 * Math.cos(rad)}" y1="${y - 52 - 34 * Math.sin(rad)}" x2="${x + 34 * Math.cos(rad)}" y2="${y - 52 + 34 * Math.sin(rad)}" stroke="#78909c" stroke-width="2"/>`;
+                    }).join('');
+                    return shadow + `<path d="M ${x - 20} ${y + 6} L ${x} ${y - 52} L ${x + 20} ${y + 6}" stroke="#546e7a" stroke-width="5" fill="none"/>
+                        <circle cx="${x}" cy="${y - 52}" r="34" fill="none" stroke="#90a4ae" stroke-width="3"/>${spokes}${cabins}
+                        <circle cx="${x}" cy="${y - 52}" r="5" fill="#546e7a"/>`;
+                }
+                case 'castle': return shadow + box(34, 30, 30, '#eceff1', '#cfd8dc', '#b0bec5')
+                    + [[-30,-30],[30,-30],[0,-44]].map(([dx, ht]) => `
+                        <rect x="${x + dx - 9}" y="${y + ht - 18}" width="18" height="34" fill="#eceff1" stroke="#b0bec5"/>
+                        <polygon points="${x + dx - 12},${y + ht - 18} ${x + dx},${y + ht - 38} ${x + dx + 12},${y + ht - 18}" fill="#1565c0"/>
+                        <polygon points="${x + dx},${y + ht - 38} ${x + dx + 12},${y + ht - 34} ${x + dx},${y + ht - 30}" fill="#e53935"/>`).join('')
+                    + `<path d="M ${x - 8} ${y + 12} L ${x - 8} ${y - 4} Q ${x} ${y - 12} ${x + 8} ${y - 4} L ${x + 8} ${y + 12} Z" fill="#5d4037"/>`;
+                default: return shadow;
+            }
+        }
+
         function renderTown() {
             updateCoinDisplay();
-            const grid = document.getElementById('townGrid');
-            grid.innerHTML = '';
-            for (let i = 0; i < TOWN_PLOTS; i++) {
-                const b = BUILDINGS.find(x => x.id === townData.plots[i]);
-                const cell = document.createElement('button');
-                cell.className = 'aspect-square rounded-xl border-2 flex items-center justify-center text-2xl sm:text-4xl btn-pop ' +
-                    (b ? 'bg-white border-emerald-300' : 'bg-emerald-100/80 border-dashed border-emerald-300 hover:bg-emerald-50');
-                cell.textContent = b ? b.emoji : '';
-                cell.title = b ? b.name : '空いている土地';
-                cell.onclick = () => tapPlot(i);
-                grid.appendChild(cell);
+            // 街シーン（森・道路・土地・建物）
+            const W = 820, H = 540, cx = W / 2;
+            const tileW = 96, tileH = 48, cols = 6, rows = 4;
+            const originY = 146;
+            const plotCenter = (i) => {
+                const col = i % cols, row = Math.floor(i / cols);
+                return {
+                    x: cx + (col - row) * tileW / 2 + (rows - cols) * tileW / 4,
+                    y: originY + (col + row) * tileH / 2 + tileH / 2
+                };
+            };
+            // 森の木（決まった並びで散らす）
+            let seed = 42;
+            const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+            let forest = '';
+            for (let i = 0; i < 150; i++) {
+                const tx = 14 + rand() * (W - 28), ty = 16 + rand() * (H - 32);
+                // 街の菱形の中は避ける
+                const inTown = Math.abs(tx - cx) / 292 + Math.abs(ty - 265) / 190 < 1;
+                if (inTown) continue;
+                const r = 9 + rand() * 9;
+                const greens = ['#2e7d32', '#388e3c', '#43a047', '#558b2f', '#689f38'];
+                const g = greens[Math.floor(rand() * greens.length)];
+                forest += `<rect x="${tx - 1.6}" y="${ty + r * 0.5}" width="3.2" height="7" fill="#8a5a2b"/>
+                           <circle cx="${tx}" cy="${ty}" r="${r}" fill="${g}"/>
+                           <circle cx="${tx - r * 0.35}" cy="${ty - r * 0.3}" r="${r * 0.45}" fill="rgba(255,255,255,0.16)"/>`;
             }
+            // 土地タイルと建物（奥から手前へ描く）
+            const order = [...Array(TOWN_PLOTS).keys()].sort((a, b) => {
+                const pa = plotCenter(a), pb = plotCenter(b);
+                return pa.y - pb.y;
+            });
+            let tiles = '', buildingsSvg = '';
+            order.forEach(i => {
+                const { x, y } = plotCenter(i);
+                const b = BUILDINGS.find(v => v.id === townData.plots[i]);
+                tiles += `<polygon points="${x},${y - tileH / 2} ${x + tileW / 2},${y} ${x},${y + tileH / 2} ${x - tileW / 2},${y}"
+                    fill="${b ? '#a9bd63' : '#b7c96e'}" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                    style="cursor:pointer" onclick="tapPlot(${i})"><title>${b ? b.name : '空いている土地'}</title></polygon>`;
+                if (b) buildingsSvg += `<g style="cursor:pointer" onclick="tapPlot(${i})">${isoBuilding(b.id, x, y + 6)}</g>`;
+            });
+            document.getElementById('townScene').innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="まちの様子">
+                <rect width="${W}" height="${H}" fill="#b3c26b"/>
+                ${forest}
+                <polygon points="${cx},72 ${cx + 302},265 ${cx},458 ${cx - 302},265" fill="#5d5d5d"/>
+                <polygon points="${cx},72 ${cx + 302},265 ${cx},458 ${cx - 302},265" fill="none" stroke="#9e9e9e" stroke-width="6"/>
+                <polygon points="${cx},92 ${cx + 278},265 ${cx},438 ${cx - 278},265" fill="#aec465"/>
+                <polygon points="${cx},82 ${cx + 290},265 ${cx},448 ${cx - 290},265" fill="none" stroke="#f5f5f5" stroke-width="3" stroke-dasharray="16 14" opacity="0.85" transform="translate(0,0) scale(1)"/>
+                ${tiles}
+                ${buildingsSvg}
+            </svg>`;
             const catalog = document.getElementById('buildingCatalog');
             catalog.innerHTML = '';
             BUILDINGS.forEach(b => {
