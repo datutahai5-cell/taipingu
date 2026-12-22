@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>キッズ・タイピング・アドベンチャー</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: M PLUS Rounded 1c -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #fef9c3 50%, #fce7f3 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* ぷっくりボタン演出 */
+        .btn-pop {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-pop:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-pop:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* ミス時の揺れアニメーション */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.2s ease-in-out;
+        }
+
+        /* クリア時のバウンド */
+        @keyframes bounce-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-bounce-in {
+            animation: bounce-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* キーボードガイドのキー */
+        .key-cap {
+            transition: all 0.1s;
+            box-shadow: 0 3px 0 #cbd5e1;
+        }
+        .key-cap.active {
+            background-color: #facc15 !important;
+            color: #1e293b !important;
+            border-color: #eab308 !important;
+            transform: scale(1.08);
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.8), 0 3px 0 #ca8a04;
+            z-index: 10;
+        }
+        .key-cap.finger-left-pinky { border-bottom-color: #f472b6; }
+        .key-cap.finger-left-ring { border-bottom-color: #fb923c; }
+        .key-cap.finger-left-middle { border-bottom-color: #facc15; }
+        .key-cap.finger-left-index { border-bottom-color: #4ade80; }
+        .key-cap.finger-right-index { border-bottom-color: #38bdf8; }
+        .key-cap.finger-right-middle { border-bottom-color: #818cf8; }
+        .key-cap.finger-right-ring { border-bottom-color: #c084fc; }
+        .key-cap.finger-right-pinky { border-bottom-color: #f472b6; }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #93c5fd;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center p-2 sm:p-4">
+
+    <!-- ヘッダー -->
+    <header class="w-full max-w-4xl flex items-center justify-between bg-white/80 backdrop-blur-md rounded-2xl px-4 py-3 shadow-md mb-4 border-2 border-white">
+        <div class="flex items-center gap-2 cursor-pointer" onclick="showScreen('map')">
+            <span class="text-2xl sm:text-3xl">🚀</span>
+            <div>
+                <h1 class="text-lg sm:text-2xl font-black bg-gradient-to-r from-sky-500 via-purple-500 to-pink-500 bg-clip-text text-transparent leading-tight">
+                    タイピング・アドベンチャー
+                </h1>
+                <p class="text-[10px] sm:text-xs font-bold text-slate-500">30級から1級をめざして冒険しよう！</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- クリア数バッジ -->
+            <div class="bg-amber-100 border-2 border-amber-300 rounded-xl px-3 py-1.5 flex items-center gap-1.5 shadow-inner">
+                <span class="text-lg">🏅</span>
+                <span class="font-black text-amber-700 text-sm sm:text-base"><span id="clearedCount">0</span> / 30</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ領域 -->
+    <main class="w-full max-w-4xl flex-1 flex flex-col items-center">
+
+        <!-- 1. ステージ選択（マップ）画面 -->
+        <section id="screen-map" class="w-full flex flex-col items-center gap-4">
+            <div class="w-full bg-white/90 rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-sky-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-dashed border-sky-100">
+                    <div>
+                        <h2 class="text-xl font-black text-sky-700 flex items-center gap-2">
+                            🗺️ ぼうけんマップ（級をえらんでね）
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 font-bold">30級からスタート！クリアすると⭐がもらえるよ。</p>
+                    </div>
+                    <button onclick="startNextUncleared()" class="btn-pop bg-gradient-to-r from-orange-400 to-pink-500 text-white font-black px-5 py-2.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
+                        <span>▶️</span> つぎの級にチャレンジ！
+                    </button>
+                </div>
+
+                <!-- 30級〜1級のグリッド -->
+                <div id="levelGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5 sm:gap-3">
+                    <!-- JSで動的に生成されます -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. プレイ画面 -->
+        <section id="screen-play" class="w-full hidden flex-col items-center gap-3">
+            <!-- ステータスバー -->
+            <div class="w-full bg-white/90 rounded-2xl p-3 sm:px-5 shadow-md border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <button onclick="quitGame()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm transition">
+                        ◀ もどる
+                    </button>
+                    <div>
+                        <span id="playLevelBadge" class="inline-block bg-sky-500 text-white font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-lg">30級</span>
+                        <span id="playLevelTitle" class="font-black text-slate-700 text-sm sm:text-base ml-1">ホームポジション</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 sm:gap-5 text-sm sm:text-base font-black">
+                    <div class="flex items-center gap-1 text-pink-600" title="コンボ">
+                        <span>🔥</span><span id="statCombo">0</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-emerald-600" title="のこり問題数">
+                        <span>📝</span><span id="statProgress">1 / 5</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-amber-600" title="スコア">
+                        <span>⭐</span><span id="statScore">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 進捗プログレスバー -->
+            <div class="w-full h-3 bg-white/80 rounded-full overflow-hidden shadow-inner border border-sky-100">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+
+            <!-- 問題表示エリア -->
+            <div id="questionCard" class="w-full bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-sky-200 flex flex-col items-center justify-center relative overflow-hidden min-h-[200px] sm:min-h-[230px]">
+                <!-- コンボポップアップ -->
+                <div id="comboPopup" class="absolute top-3 right-4 font-black text-pink-500 text-lg opacity-0 transition-opacity duration-300 pointer-events-none">
+                    GREAT!
+                </div>
+
+                <!-- 漢字・意味・イラスト -->
+                <div id="displayEmoji" class="text-4xl sm:text-5xl mb-2"></div>
+                <div id="displayLabel" class="text-sm sm:text-base font-bold text-slate-400 mb-1"></div>
+
+                <!-- ひらがな（問題文） -->
+                <div id="displayHiragana" class="text-2xl sm:text-4xl font-black text-slate-800 tracking-wider mb-3 text-center">
+                    あいうえお
+                </div>
+
+                <!-- ローマ字表示エリア -->
+                <div id="displayRomaji" class="text-xl sm:text-3xl font-mono font-black tracking-widest bg-slate-50 px-5 py-2.5 rounded-2xl border-2 border-slate-200 flex flex-wrap justify-center">
+                    <span id="romajiTyped" class="text-slate-300"></span><span id="romajiCurrent" class="text-pink-500 underline decoration-4 underline-offset-4 bg-pink-50 px-0.5 rounded">A</span><span id="romajiRest" class="text-slate-600">IUEO</span>
+                </div>
+
+                <!-- モバイル用隠し入力フォーム（タッチキーボード対応） -->
+                <input id="hiddenInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" 
+                       class="absolute opacity-0 pointer-events-none" aria-label="タイピング入力">
+                <p id="tapHint" class="sm:hidden text-xs text-sky-500 font-bold mt-3 animate-pulse">
+                    ここをタップしてキーボードをひらく
+                </p>
+            </div>
+
+            <!-- ビジュアルキーボードガイド -->
+            <div class="w-full bg-white/85 rounded-2xl p-2 sm:p-4 shadow-lg border-2 border-white">
+                <div id="virtualKeyboard" class="flex flex-col gap-1 sm:gap-1.5 items-center select-none">
+                    <!-- JSでキーボードを描画 -->
+                </div>
+                <div class="mt-2 flex items-center justify-center gap-4 text-[10px] sm:text-xs font-bold text-slate-500">
+                    <span>💡 光っているキーをおしてね！</span>
+                    <span class="hidden sm:inline">｜ Escキーでマップにもどる</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 結果（リザルト）画面 -->
+        <section id="screen-result" class="w-full hidden flex-col items-center">
+            <div class="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-amber-300 text-center animate-bounce-in">
+                <div id="resultEmoji" class="text-6xl mb-2">🎉</div>
+                <h2 id="resultTitle" class="text-2xl sm:text-3xl font-black text-amber-500 mb-1">
+                    クリアおめでとう！
+                </h2>
+                <p id="resultSub" class="text-sm font-bold text-slate-500 mb-5">
+                    30級 をクリアしたよ！
+                </p>
+
+                <!-- 評価スター -->
+                <div id="resultStars" class="flex justify-center gap-2 text-4xl sm:text-5xl mb-6">
+                    <span>⭐</span><span>⭐</span><span>⭐</span>
+                </div>
+
+                <!-- 成績詳細 -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-6">
+                    <div class="bg-sky-50 rounded-2xl p-3 border-2 border-sky-100">
+                        <div class="text-[10px] sm:text-xs font-bold text-sky-600">タイム</div>
+                        <div id="resTime" class="text-lg sm:text-xl font-black text-slate-800">12.3秒</div>
+                    </div>
+                    <div class="bg-emerald-50 rounded-2xl p-3 border-2 border-emerald-100">
+                        <div class="text-[10px] sm:text-xs font-bold text-emerald-600">せいかくさ</div>
+                        <div id="resAccuracy" class="text-lg sm:text-xl font-black text-slate-800">98%</div>
+                    </div>
+                    <div class="bg-pink-50 rounded-2xl p-3 border-2 border-pink-100">
+                        <div class="text-[10px] sm:text-xs font-bold text-pink-600">スコア</div>
+                        <div id="resScore" class="text-lg sm:text-xl font-black text-slate-800">1200</div>
+                    </div>
+                </div>
+
+                <!-- アクションボタン -->
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="showScreen('map')" class="btn-pop bg-slate-200 hover:bg-slate-300 text-slate-700 font-black px-5 py-3 rounded-2xl text-sm sm:text-base flex-1">
+                        🗺️ マップへ
+                    </button>
+                    <button onclick="retryLevel()" class="btn-pop bg-sky-400 hover:bg-sky-500 text-white font-black px-5 py-3 rounded-2xl text-sm sm:text-base flex-1">
+                        🔄 もういちど
+                    </button>
+                    <button id="btnNextLevel" onclick="goNextLevel()" class="btn-pop bg-gradient-to-r from-orange-400 to-pink-500 text-white font-black px-5 py-3 rounded-2xl text-sm sm:text-base flex-1">
+                        ▶️ つぎの級へ
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- フッター -->
+    <footer class="mt-6 text-center text-xs font-bold text-slate-500/80">
+        キッズ・タイピング・アドベンチャー ｜ ローマ字でたのしくれんしゅう！
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. キーボード配列データ
+        // ==========================================
+        const KEYBOARD_ROWS = [
+            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'],
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+        ];
+
+        // ==========================================
+        // 2. 30級〜1級 問題データ
+        // ==========================================
+        const LEVELS = [
+            { rank: 30, title: 'ホームポジション(左)', emoji: '👈', words: [
+                { hira: 'あ・す・で・ふ', roma: 'asdf', label: 'ひだりてのきほん', emoji: '⌨️' },
+                { hira: 'ふ・で・す・あ', roma: 'fdsa', label: 'ひだりてのきほん', emoji: '⌨️' },
+                { hira: 'あ・あ・ふ・ふ', roma: 'aaff', label: 'ゆびをおぼえよう', emoji: '✋' },
+                { hira: 'す・で・す・で', roma: 'sdsd', label: 'ゆびをおぼえよう', emoji: '✋' },
+                { hira: 'あ・す・で・ふ・ぐ', roma: 'asdfg', label: 'ひとさしゆびをのばす', emoji: '👆' }
+            ]},
+            { rank: 29, title: 'ホームポジション(右)', emoji: '👉', words: [
+                { hira: 'じ・け・える', roma: 'jkl', label: 'みぎてのきほん', emoji: '⌨️' },
+                { hira: 'える・け・じ', roma: 'lkj', label: 'みぎてのきほん', emoji: '⌨️' },
+                { hira: 'じ・じ・け・け', roma: 'jjkk', label: 'ゆびをおぼえよう', emoji: '🤚' },
+                { hira: 'は・じ・け・える', roma: 'hjkl', label: 'ひとさしゆびをのばす', emoji: '👆' },
+                { hira: 'ふ・じ・け・あ', roma: 'fjka', label: 'りょうてできほん', emoji: '🙌' }
+            ]},
+            { rank: 28, title: 'ぼいん（あいうえお）', emoji: '🔤', words: [
+                { hira: 'あ', roma: 'a', label: 'ぼいんの「あ」', emoji: '🐜' },
+                { hira: 'い', roma: 'i', label: 'ぼいんの「い」', emoji: '🐶' },
+                { hira: 'う', roma: 'u', label: 'ぼいんの「う」', emoji: '🐰' },
+                { hira: 'え', roma: 'e', label: 'ぼいんの「え」', emoji: '🎨' },
+                { hira: 'お', roma: 'o', label: 'ぼいんの「お」', emoji: '👹' }
+            ]},
+            { rank: 27, title: 'ぼいんのれんしゅう', emoji: '🌟', words: [
+                { hira: 'あいうえお', roma: 'aiueo', label: 'じゅんばんにうとう', emoji: '1️⃣' },
+                { hira: 'おえういあ', roma: 'oeuia', label: 'ぎゃくからうとう', emoji: '🔄' },
+                { hira: 'あい', roma: 'ai', label: '愛', emoji: '❤️' },
+                { hira: 'うえ', roma: 'ue', label: '上', emoji: '⬆️' },
+                { hira: 'あお', roma: 'ao', label: '青', emoji: '🔵' }
+            ]},
+            { rank: 26, title: 'かぎょう（かきくけこ）', emoji: '🐢', words: [
+                { hira: 'かきくけこ', roma: 'kakikukeko', label: 'かぎょうのきほん', emoji: '⌨️' },
+                { hira: 'かお', roma: 'kao', label: '顔', emoji: '😊' },
+                { hira: 'えき', roma: 'eki', label: '駅', emoji: '🚉' },
+                { hira: 'いけ', roma: 'ike', label: '池', emoji: '💧' },
+                { hira: 'こえ', roma: 'koe', label: '声', emoji: '🗣️' }
+            ]},
+            { rank: 25, title: 'さぎょう（さしすせそ）', emoji: '🐒', words: [
+                { hira: 'さしすせそ', roma: 'sasisuseso', label: 'さぎょうのきほん', emoji: '⌨️' },
+                { hira: 'あさ', roma: 'asa', label: '朝', emoji: '🌅' },
+                { hira: 'いす', roma: 'isu', label: '椅子', emoji: '🪑' },
+                { hira: 'すし', roma: 'susi', label: '寿司', emoji: '🍣' },
+                { hira: 'うそ', roma: 'uso', label: '嘘', emoji: '🤥' }
+            ]},
+            { rank: 24, title: 'たぎょう（たちつてと）', emoji: '🐙', words: [
+                { hira: 'たちつてと', roma: 'tatituteto', label: 'たぎょうのきほん', emoji: '⌨️' },
+                { hira: 'たこ', roma: 'tako', label: '蛸', emoji: '🐙' },
+                { hira: 'くつ', roma: 'kutu', label: '靴', emoji: '👟' },
+                { hira: 'うた', roma: 'uta', label: '歌', emoji: '🎵' },
+                { hira: 'いと', roma: 'ito', label: '糸', emoji: '🧵' }
+            ]},
+            { rank: 23, title: 'なぎょう（なにぬねの）', emoji: '🐱', words: [
+                { hira: 'なにぬねの', roma: 'naninuneno', label: 'なぎょうのきほん', emoji: '⌨️' },
+                { hira: 'なす', roma: 'nasu', label: '茄子', emoji: '🍆' },
+                { hira: 'いぬ', roma: 'inu', label: '犬', emoji: '🐶' },
+                { hira: 'ねこ', roma: 'neko', label: '猫', emoji: '🐱' },
+                { hira: 'つの', roma: 'tuno', label: '角', emoji: '🦌' }
+            ]},
+            { rank: 22, title: 'はぎょう（はひふへほ）', emoji: '🌸', words: [
+                { hira: 'はひふへほ', roma: 'hahihuheho', label: 'はぎょうのきほん', emoji: '⌨️' },
+                { hira: 'はな', roma: 'hana', label: '花', emoji: '🌸' },
+                { hira: 'ふね', roma: 'hune', label: '船', emoji: '🚢' },
+                { hira: 'ほし', roma: 'hosi', label: '星', emoji: '⭐' },
+                { hira: 'あひる', roma: 'ahiru', label: '家鴨', emoji: '🦆' }
+            ]},
+            { rank: 21, title: 'まぎょう（まみむめも）', emoji: '🍑', words: [
+                { hira: 'まみむめも', roma: 'mamimumemo', label: 'まぎょうのきほん', emoji: '⌨️' },
+                { hira: 'やま', roma: 'yama', label: '山', emoji: '⛰️' },
+                { hira: 'うみ', roma: 'umi', label: '海', emoji: '🌊' },
+                { hira: 'あめ', roma: 'ame', label: '雨', emoji: '☔' },
+                { hira: 'もも', roma: 'momo', label: '桃', emoji: '🍑' }
+            ]},
+            { rank: 20, title: 'や・ら・わぎょう', emoji: '🦁', words: [
+                { hira: 'やゆよ', roma: 'yayuyo', label: 'やぎょう', emoji: '⌨️' },
+                { hira: 'らりるれろ', roma: 'rarirurero', label: 'らぎょう', emoji: '⌨️' },
+                { hira: 'わをん', roma: 'wawonn', label: 'わぎょう（「ん」はnn）', emoji: '⌨️' },
+                { hira: 'そら', roma: 'sora', label: '空', emoji: '☁️' },
+                { hira: 'よる', roma: 'yoru', label: '夜', emoji: '🌙' }
+            ]},
+            { rank: 19, title: 'だくおん(が・ざ行)', emoji: '🐊', words: [
+                { hira: 'がぎぐげご', roma: 'gagigugego', label: 'がぎょう', emoji: '⌨️' },
+                { hira: 'ざじずぜぞ', roma: 'zazizuzezo', label: 'ざぎょう', emoji: '⌨️' },
+                { hira: 'かぎ', roma: 'kagi', label: '鍵', emoji: '🔑' },
+                { hira: 'かぜ', roma: 'kaze', label: '風', emoji: '🍃' },
+                { hira: 'ぞう', roma: 'zou', label: '象', emoji: '🐘' }
+            ]},
+            { rank: 18, title: 'だくおん(だ・ば行)', emoji: '🍇', words: [
+                { hira: 'だぢづでど', roma: 'dadidudedo', label: 'だぎょう', emoji: '⌨️' },
+                { hira: 'ばびぶべぼ', roma: 'babibubebo', label: 'ばぎょう', emoji: '⌨️' },
+                { hira: 'まど', roma: 'mado', label: '窓', emoji: '🪟' },
+                { hira: 'ばなな', roma: 'banana', label: 'バナナ', emoji: '🍌' },
+                { hira: 'ぶどう', roma: 'budou', label: '葡萄', emoji: '🍇' }
+            ]},
+            { rank: 17, title: 'はんだくおん(ぱ行)', emoji: '🐼', words: [
+                { hira: 'ぱぴぷぺぽ', roma: 'papipupepo', label: 'ぱぎょう', emoji: '⌨️' },
+                { hira: 'ぱん', roma: 'pann', label: 'パン', emoji: '🍞' },
+                { hira: 'ぱんだ', roma: 'pannda', label: 'パンダ', emoji: '🐼' },
+                { hira: 'ぴあの', roma: 'piano', label: 'ピアノ', emoji: '🎹' },
+                { hira: 'ぽけっと', roma: 'poketto', label: 'ポケット', emoji: '👕' }
+            ]},
+            { rank: 16, title: 'ちいさい「っ」', emoji: '🍎', words: [
+                { hira: 'らっぱ', roma: 'rappa', label: 'pをかさねてうとう', emoji: '🎺' },
+                { hira: 'きって', roma: 'kitte', label: 'tをかさねてうとう', emoji: '📮' },
+                { hira: 'さっか', roma: 'sakka', label: 'kをかさねてうとう', emoji: '⚽' },
+                { hira: 'がっこう', roma: 'gakkou', label: '学校', emoji: '🏫' },
+                { hira: 'こっぷ', roma: 'koppu', label: 'コップ', emoji: '🥛' }
+            ]},
+            { rank: 15, title: 'ようおん（きゃ・しゃ）', emoji: '🚂', words: [
+                { hira: 'きゃく', roma: 'kyaku', label: '客', emoji: '👥' },
+                { hira: 'しゃしん', roma: 'syasinn', label: '写真', emoji: '📷' },
+                { hira: 'でんしゃ', roma: 'dennsya', label: '電車', emoji: '電車' },
+                { hira: 'きゅうり', roma: 'kyuuri', label: '胡瓜', emoji: '🥒' },
+                { hira: 'じゅーす', roma: 'jyu-su', label: 'ジュース', emoji: '🧃' }
+            ]},
+            { rank: 14, title: 'ようおん（ちゃ・にゃ）', emoji: '🍵', words: [
+                { hira: 'おちゃ', roma: 'otya', label: 'お茶', emoji: '🍵' },
+                { hira: 'ちょこ', roma: 'tyoko', label: 'チョコ', emoji: '🍫' },
+                { hira: 'ぎゅうにゅう', roma: 'gyuunyuu', label: '牛乳', emoji: '🥛' },
+                { hira: 'りょうり', roma: 'ryouri', label: '料理', emoji: '🍳' },
+                { hira: 'ひゃく', roma: 'hyaku', label: '百', emoji: '💯' }
+            ]},
+            { rank: 13, title: 'おいしいくだもの', emoji: '🍓', words: [
+                { hira: 'いちご', roma: 'itigo', label: '苺', emoji: '🍓' },
+                { hira: 'りんご', roma: 'rinngo', label: '林檎', emoji: '🍎' },
+                { hira: 'みかん', roma: 'mikann', label: '蜜柑', emoji: '🍊' },
+                { hira: 'すいか', roma: 'suika', label: '西瓜', emoji: '🍉' },
+                { hira: 'めろん', roma: 'meronn', label: 'メロン', emoji: '🍈' }
+            ]},
+            { rank: 12, title: 'どうぶつのなまえ', emoji: '🦓', words: [
+                { hira: 'きりん', roma: 'kirinn', label: '麒麟', emoji: '🦒' },
+                { hira: 'しまうま', roma: 'simauma', label: '縞馬', emoji: '🦓' },
+                { hira: 'らいおん', roma: 'raionn', label: 'ライオン', emoji: '🦁' },
+                { hira: 'ぺんぎん', roma: 'pennginn', label: 'ペンギン', emoji: '🐧' },
+                { hira: 'うさぎ', roma: 'usagi', label: '兎', emoji: '🐰' }
+            ]},
+            { rank: 11, title: 'のりもののなまえ', emoji: '🚑', words: [
+                { hira: 'ひこうき', roma: 'hikouki', label: '飛行機', emoji: '✈️' },
+                { hira: 'しょうぼうしゃ', roma: 'syoubousya', label: '消防車', emoji: '🚒' },
+                { hira: 'きゅうきゅうしゃ', roma: 'kyuukyuusya', label: '救急車', emoji: '🚑' },
+                { hira: 'しんかんせん', roma: 'sinnkannsenn', label: '新幹線', emoji: '🚄' },
+                { hira: 'じてんしゃ', roma: 'zitennsya', label: '自転車', emoji: '🚲' }
+            ]},
+            { rank: 10, title: 'あいさつのことば', emoji: '👋', words: [
+                { hira: 'おはよう', roma: 'ohayou', label: 'あさのあいさつ', emoji: '🌅' },
+                { hira: 'こんにちは', roma: 'konnnitiha', label: 'ひるのあいさつ', emoji: '☀️' },
+                { hira: 'こんばんは', roma: 'konnbannha', label: 'よるのあいさつ', emoji: '🌙' },
+                { hira: 'ありがとう', roma: 'arigatou', label: 'かんしゃのことば', emoji: '🙏' },
+                { hira: 'おやすみなさい', roma: 'oyasuminasai', label: 'ねるときのあいさつ', emoji: '💤' }
+            ]},
+            { rank: 9, title: 'きせつのことば', emoji: '🍂', words: [
+                { hira: 'はるのさくら', roma: 'harunosakura', label: '春の桜', emoji: '🌸' },
+                { hira: 'なつのうみ', roma: 'natunoumi', label: '夏の海', emoji: '🏖️' },
+                { hira: 'あきのもみじ', roma: 'akinomomizi', label: '秋の紅葉', emoji: '🍁' },
+                { hira: 'ふゆのゆき', roma: 'huyunoyuki', label: '冬の雪', emoji: '⛄' },
+                { hira: 'にほんのしき', roma: 'nihonnnosiki', label: '日本の四季', emoji: '🇯🇵' }
+            ]},
+            { rank: 8, title: 'がっこうのせいかつ', emoji: '🎒', words: [
+                { hira: 'こくごのじゅぎょう', roma: 'kokugonozyugyou', label: '国語の授業', emoji: '📖' },
+                { hira: 'さんすうのもんだい', roma: 'sannsuunomonndai', label: '算数の問題', emoji: '📐' },
+                { hira: 'たのしいきゅうしょく', roma: 'tanosiikyuusyoku', label: '楽しい給食', emoji: '🍛' },
+                { hira: 'ひるやすみのうんどう', roma: 'hiruyasuminounndou', label: '昼休みの運動', emoji: '🏃' },
+                { hira: 'ともだちとあそぶ', roma: 'tomodatitoasobu', label: '友達と遊ぶ', emoji: '🤝' }
+            ]},
+            { rank: 7, title: 'みじかいぶんしょう', emoji: '✏️', words: [
+                { hira: 'きょうもいいおてんき', roma: 'kyoumoiiotennki', label: '今日もいいお天気', emoji: '☀️' },
+                { hira: 'あさごはんをたべた', roma: 'asagohannwotabeta', label: '朝ごはんを食べた', emoji: '🍚' },
+                { hira: 'はやくうさぎがはしる', roma: 'hayakuusagigahasiru', label: '早く兎が走る', emoji: '🐇' },
+                { hira: 'おおきなにじがでた', roma: 'ookinanizigadeta', label: '大きな虹が出た', emoji: '🌈' },
+                { hira: 'ほんをよむのがすき', roma: 'honnwoyomunogasuki', label: '本を読むのが好き', emoji: '📚' }
+            ]},
+            { rank: 6, title: 'にほんのことわざ', emoji: '📜', words: [
+                { hira: 'さるもきからおちる', roma: 'sarumokikaraotiru', label: '猿も木から落ちる', emoji: '🐒' },
+                { hira: 'いぬもあるけばぼうにあたる', roma: 'inumoarukebabouniataru', label: '犬も歩けば棒に当たる', emoji: '🐕' },
+                { hira: 'はなよりだんご', roma: 'hanayoridanngo', label: '花より団子', emoji: '🍡' },
+                { hira: 'ねこのてをかりたい', roma: 'nekonotewokaritai', label: '猫の手を借りたい', emoji: '🐈' },
+                { hira: 'いしのうえにもさんねん', roma: 'isinouenimosannnenn', label: '石の上にも三年', emoji: '🪨' }
+            ]},
+            { rank: 5, title: 'すこしながいぶん', emoji: '🔥', words: [
+                { hira: 'まいにちれんしゅうするとじょうずになる', roma: 'mainitirennsyuusurutozyouzuninaru', label: '毎日練習すると上手になる', emoji: '✨' },
+                { hira: 'ゆめに向かってあきらめずにすすもう', roma: 'yumenimukatteakiramezunisuusumou', label: '夢に向かってあきらめずに進もう', emoji: '🚀' },
+                { hira: 'ありがとうのきもちをつたえよう', roma: 'arigatounokimotiwotutaeyou', label: 'ありがとうの気持ちを伝えよう', emoji: '💌' },
+                { hira: 'あしたはきょうよりいいひになる', roma: 'asitahakyouyoriiihininaru', label: '明日は今日よりいい日になる', emoji: '🌅' }
+            ]},
+            { rank: 4, title: 'タイピングマスターの道', emoji: '⚔️', words: [
+                { hira: 'キーボードをみないでうてるようになろう', roma: 'ki-bo-dowominaideuteruyouninarou', label: 'タッチタイピングをめざそう', emoji: '⌨️' },
+                { hira: 'ホームポジションをいつもいしきしよう', roma: 'ho-mupozisyonnwoitumoishikisiyou', label: '基本のゆびの位置', emoji: '🙌' },
+                { hira: 'はやさよりもせいかくさがたいせつだよ', roma: 'hayasayorimoseikakusagataisetudayo', label: 'ミスなくうとう', emoji: '🎯' }
+            ]},
+            { rank: 3, title: 'スーパータイピスト', emoji: '🦅', words: [
+                { hira: 'たくさんのもじを正確にうてるなんてすごい', roma: 'takusannnomoziwoseikakuniuterunantesugoi', label: 'すごい集中力！', emoji: '💪' },
+                { hira: 'どんなながいぶんしょうもこわくないよ', roma: 'donnnanagaibunnsyoumokowakunaiyo', label: '自信をもっていこう', emoji: '😎' },
+                { hira: 'あとすこしででんせつのいちきゅうだ', roma: 'atosukosidedennsetunoitikyuuda', label: 'ゴールは目の前！', emoji: '🏁' }
+            ]},
+            { rank: 2, title: 'たいぴんぐのたつじん', emoji: '🐉', words: [
+                { hira: 'きみのゆびさきはかぜのようにすばやいね', roma: 'kiminoyubisakihakazenoyounisubayaine', label: '達人のスピード', emoji: '🌪️' },
+                { hira: 'むずかしいことわざもすらすらうてるぞ', roma: 'muzukasiikotowazamosurasurauteruzo', label: 'どんな言葉もクリア', emoji: '🧠' },
+                { hira: 'さあいよいよさいごのちょうせんだ', roma: 'saaiyoiyosaigonotyousennda', label: 'いざ1級へ！', emoji: '🔥' }
+            ]},
+            { rank: 1, title: 'でんせつのタイピング王', emoji: '👑', words: [
+                { hira: 'ついにさんじゅうきゅうからいちきゅうまでクリアした', roma: 'tuinisannzyuukyuukaraitikyuumadekuriasita', label: '全30ステージ制覇！', emoji: '🏆' },
+                { hira: 'きみはせかいいちのタイピングアドベンチャーのゆうしゃだ', roma: 'kimihasekaiitinotaipinnguadobenntya-noyuusyada', label: '冒険の勇者', emoji: '👑' },
+                { hira: 'これからもたのしくキーボードでまなびつづけよう', roma: 'korekaramotanosikuki-bo-dodemanabitudukeyou', label: 'おめでとう！', emoji: '🎉' }
+            ]}
+        ];
+
+        // ==========================================
+        // 3. ゲーム状態管理
+        // ==========================================
+        let progressData = {}; // { 30: { stars: 3, bestScore: 1200 }, ... }
+
+        let currentLevel = null;
+        let currentWordIdx = 0;
+        let typedIndex = 0;
+        let combo = 0;
+        let score = 0;
+        let totalKeys = 0;
+        let missKeys = 0;
+        let startTime = 0;
+        let isPlaying = false;
+
+        // ローカルストレージ読み込み
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem('kids_typing_adv_v1');
+                if (saved) progressData = JSON.parse(saved);
+            } catch (e) {
+                console.warn('進捗データの読み込みに失敗しました', e);
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('kids_typing_adv_v1', JSON.stringify(progressData));
+            } catch (e) {
+                console.warn('進捗データの保存に失敗しました', e);
+            }
+        }
+
+        // ==========================================
+        // 4. 画面遷移・描画処理
+        // ==========================================
+        function showScreen(name) {
+            document.getElementById('screen-map').classList.add('hidden');
+            document.getElementById('screen-play').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+
+            document.getElementById(`screen-${name}`).classList.remove('hidden');
+            if (name === 'play') {
+                document.getElementById('screen-play').classList.add('flex');
+                isPlaying = true;
+            } else {
+                isPlaying = false;
+            }
+
+            if (name === 'map') {
+                renderMap();
+            }
+        }
+
+        function renderMap() {
+            const grid = document.getElementById('levelGrid');
+            grid.innerHTML = '';
+            let clearedCount = 0;
+
+            LEVELS.forEach(lvl => {
+                const record = progressData[lvl.rank];
+                const isCleared = !!record;
+                if (isCleared) clearedCount++;
+
+                const card = document.createElement('button');
+                card.onclick = () => startLevel(lvl.rank);
+                
+                // 色分け
+                let colorClass = 'bg-white border-sky-200 hover:border-sky-400';
+                if (lvl.rank <= 5) colorClass = 'bg-gradient-to-b from-amber-50 to-orange-50 border-amber-300';
+                else if (lvl.rank <= 10) colorClass = 'bg-gradient-to-b from-purple-50 to-pink-50 border-purple-200';
+                else if (isCleared) colorClass = 'bg-gradient-to-b from-emerald-50 to-teal-50 border-emerald-300';
+
+                card.className = `btn-pop rounded-2xl p-2.5 sm:p-3 border-2 flex flex-col items-center justify-between text-center min-h-[96px] ${colorClass}`;
+                
+                const stars = isCleared ? '⭐'.repeat(record.stars) + '☆'.repeat(3 - record.stars) : '☆☆☆';
+                const starColor = isCleared ? 'text-amber-500' : 'text-slate-300';
+
+                card.innerHTML = `
+                    <div class="text-xs font-black ${lvl.rank <= 5 ? 'text-orange-600' : 'text-sky-600'}">${lvl.rank}級</div>
+                    <div class="text-2xl my-0.5">${lvl.emoji}</div>
+                    <div class="text-[10px] font-bold text-slate-600 leading-tight line-clamp-1">${lvl.title}</div>
+                    <div class="text-[11px] mt-1 tracking-tighter ${starColor}">${stars}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('clearedCount').textContent = clearedCount;
+        }
+
+        function buildKeyboard() {
+            const container = document.getElementById('virtualKeyboard');
+            container.innerHTML = '';
+
+            KEYBOARD_ROWS.forEach((row, rIdx) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex justify-center gap-1 sm:gap-1.5 w-full';
+                // ホームポジション感を出すインデント
+                if (rIdx === 1) rowDiv.style.paddingLeft = '2%';
+                if (rIdx === 2) rowDiv.style.paddingLeft = '4%';
+                if (rIdx === 3) rowDiv.style.paddingLeft = '7%';
+
+                row.forEach(char => {
+                    const keyDiv = document.createElement('div');
+                    keyDiv.id = `key-${char}`;
+                    keyDiv.textContent = char;
+                    keyDiv.className = 'key-cap w-7 h-9 sm:w-10 sm:h-11 md:w-11 md:h-12 bg-white border-2 border-slate-200 rounded-lg sm:rounded-xl flex items-center justify-center font-mono font-black text-xs sm:text-base text-slate-600 relative';
+                    
+                    // ホームポジション(F, J)にポチ印
+                    if (char === 'F' || char === 'J') {
+                        const dot = document.createElement('div');
+                        dot.className = 'w-2 h-0.5 bg-slate-400 rounded-full absolute bottom-1';
+                        keyDiv.appendChild(dot);
+                    }
+
+                    // タッチ操作でも押せるようにする
+                    keyDiv.onclick = () => handleKeyInput(char.toLowerCase());
+                    rowDiv.appendChild(keyDiv);
+                });
+                container.appendChild(rowDiv);
+            });
+        }
+
+        function highlightKey(char) {
+            document.querySelectorAll('.key-cap.active').forEach(el => el.classList.remove('active'));
+            if (!char) return;
+            const upper = char.toUpperCase();
+            const keyEl = document.getElementById(`key-${upper}`);
+            if (keyEl) keyEl.classList.add('active');
+        }
+
+        // ==========================================
+        // 5. ゲームプレイロジック
+        // ==========================================
+        function startNextUncleared() {
+            const nextLvl = LEVELS.find(l => !progressData[l.rank]) || LEVELS[LEVELS.length - 1];
+            startLevel(nextLvl.rank);
+        }
+
+        function startLevel(rank) {
+            currentLevel = LEVELS.find(l => l.rank === rank);
+            if (!currentLevel) return;
+
+            currentWordIdx = 0;
+            typedIndex = 0;
+            combo = 0;
+            score = 0;
+            totalKeys = 0;
+            missKeys = 0;
+            startTime = Date.now();
+
+            document.getElementById('playLevelBadge').textContent = `${currentLevel.rank}級`;
+            document.getElementById('playLevelTitle').textContent = currentLevel.title;
+
+            showScreen('play');
+            updateQuestionDisplay();
+            updateStats();
+            
+            // モバイルで入力しやすいようにフォーカス誘導
+            const hiddenInput = document.getElementById('hiddenInput');
+            hiddenInput.value = '';
+        }
+
+        function updateQuestionDisplay() {
+            const word = currentLevel.words[currentWordIdx];
+            const roma = word.roma;
+
+            document.getElementById('displayEmoji').textContent = word.emoji || '';
+            document.getElementById('displayLabel').textContent = word.label || '';
+            document.getElementById('displayHiragana').textContent = word.hira;
+
+            const typed = roma.slice(0, typedIndex);
+            const current = roma.charAt(typedIndex);
+            const rest = roma.slice(typedIndex + 1);
+
+            document.getElementById('romajiTyped').textContent = typed.toUpperCase();
+            document.getElementById('romajiCurrent').textContent = current.toUpperCase();
+            document.getElementById('romajiRest').textContent = rest.toUpperCase();
+
+            highlightKey(current);
+
+            // プログレスバー更新
+            const pct = (currentWordIdx / currentLevel.words.length) * 100;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        function updateStats() {
+            document.getElementById('statCombo').textContent = combo;
+            document.getElementById('statProgress').textContent = `${Math.min(currentWordIdx + 1, currentLevel.words.length)} / ${currentLevel.words.length}`;
+            document.getElementById('statScore').textContent = score;
+        }
+
+        function handleKeyInput(inputChar) {
+            if (!isPlaying || !currentLevel) return;
+            const word = currentLevel.words[currentWordIdx];
+            if (!word) return;
+
+            const expected = word.roma.charAt(typedIndex).toLowerCase();
+            totalKeys++;
+
+            if (inputChar.toLowerCase() === expected) {
+                // 正解！
+                typedIndex++;
+                combo++;
+                score += 100 + Math.min(combo * 10, 200);
+
+                if (combo > 0 && combo % 5 === 0) {
+                    const popup = document.getElementById('comboPopup');
+                    popup.textContent = `${combo} レンゾク！`;
+                    popup.style.opacity = '1';
+                    setTimeout(() => { popup.style.opacity = '0'; }, 600);
+                }
+
+                if (typedIndex >= word.roma.length) {
+                    // 1単語クリア
+                    currentWordIdx++;
+                    typedIndex = 0;
+
+                    if (currentWordIdx >= currentLevel.words.length) {
+                        finishLevel();
+                        return;
+                    }
+                }
+                updateQuestionDisplay();
+            } else {
+                // ミス
+                missKeys++;
+                combo = 0;
+                const card = document.getElementById('questionCard');
+                card.classList.remove('animate-shake');
+                void card.offsetWidth; // リフロー
+                card.classList.add('animate-shake');
+            }
+            updateStats();
+        }
+
+        function finishLevel() {
+            isPlaying = false;
+            highlightKey(null);
+            document.getElementById('progressBar').style.width = '100%';
+
+            const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+            const accuracy = totalKeys > 0 ? Math.max(0, Math.round(((totalKeys - missKeys) / totalKeys) * 100)) : 100;
+
+            // 星評価の決定
+            let stars = 1;
+            if (accuracy >= 95) stars = 3;
+            else if (accuracy >= 80) stars = 2;
+
+            // 記録更新
+            const prev = progressData[currentLevel.rank];
+            if (!prev || stars > prev.stars || score > prev.bestScore) {
+                progressData[currentLevel.rank] = {
+                    stars: Math.max(stars, prev ? prev.stars : 0),
+                    bestScore: Math.max(score, prev ? prev.bestScore : 0)
+                };
+                saveProgress();
+            }
+
+            // 結果画面の反映
+            document.getElementById('resultSub').textContent = `${currentLevel.rank}級「${currentLevel.title}」クリア！`;
+            document.getElementById('resultStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+            document.getElementById('resTime').textContent = `${elapsed}秒`;
+            document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('resScore').textContent = score;
+
+            // 1級の場合は「つぎの級へ」ボタンを隠す
+            const nextBtn = document.getElementById('btnNextLevel');
+            if (currentLevel.rank === 1) {
+                nextBtn.classList.add('hidden');
+                document.getElementById('resultEmoji').textContent = '👑';
+                document.getElementById('resultTitle').textContent = 'ぜんきゅうクリア！！';
+            } else {
+                nextBtn.classList.remove('hidden');
+                document.getElementById('resultEmoji').textContent = '🎉';
+                document.getElementById('resultTitle').textContent = 'クリアおめでとう！';
+            }
+
+            showScreen('result');
+        }
+
+        function retryLevel() {
+            if (currentLevel) startLevel(currentLevel.rank);
+        }
+
+        function goNextLevel() {
+            if (currentLevel && currentLevel.rank > 1) {
+                startLevel(currentLevel.rank - 1);
+            } else {
+                showScreen('map');
+            }
+        }
+
+        function quitGame() {
+            isPlaying = false;
+            highlightKey(null);
+            showScreen('map');
+        }
+
+        // ==========================================
+        // 6. イベントリスナー設定
+        // ==========================================
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying) return;
+            if (e.key === 'Escape') {
+                quitGame();
+                return;
+            }
+            // 修飾キーや機能キーは無視
+            if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+            e.preventDefault();
+            handleKeyInput(e.key);
+        });
+
+        // スマホ・タブレット対応：カードタップでソフトキーボードを開く
+        document.getElementById('questionCard').addEventListener('click', () => {
+            if (isPlaying) {
+                document.getElementById('hiddenInput').focus();
+            }
+        });
+
+        document.getElementById('hiddenInput').addEventListener('input', (e) => {
+            const val = e.target.value;
+            if (val.length > 0) {
+                handleKeyInput(val[val.length - 1]);
+                e.target.value = '';
+            }
+        });
+
+        // 初期化
+        window.onload = () => {
+            loadProgress();
+            buildKeyboard();
+            renderMap();
+        };
+    </script>
+</body>
+</html>
