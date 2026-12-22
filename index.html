@@ -269,8 +269,9 @@
         const KEYBOARD_ROWS = [
             ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'],
             ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'],
-            ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '!', '?']
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
+            [';', ',', '.', '!', '?', ':', '[', ']', '(', ')']
         ];
 
         // ==========================================
@@ -467,7 +468,7 @@
                 { hira: 'キー-ボードのれんしゅう、がんばろう！', roma: 'ki--bo-donorennshuu,gannbarou!', label: 'ハイフンと！', emoji: '⌨️' }
             ]},
             { rank: 2, title: '数字・記号・長文の総合問題', emoji: '🐉', words: [
-                { hira: 'れんらく：あしたの9じ30ぷんに、たいいくかんへあつまってください。もちものは、うわばきとすいとうです。', roma: 'rennraku:ashitano9ji30punni,taiikukannheatsumettekudasai.mochimonoha,uwabakitosuitoudesu.', label: '案内文', emoji: '📢' },
+                { hira: 'れんらく：あしたの9じ30ぷんに、たいいくかんへあつまってください。もちものは、うわばきとすいとうです。', roma: 'rennraku:ashitano9ji30punni,taiikukannheatsumattekudasai.mochimonoha,uwabakitosuitoudesu.', label: '案内文', emoji: '📢' },
                 { hira: 'メモ：かいものリストは、ぎゅうにゅう2ほん、たまご10こ、ぱん1ふくろです。', roma: 'memo:kaimonorisutoha,gyuunnyuu2honn,tamago10ko,pann1hukurodesu.', label: '買い物メモ', emoji: '🛒' },
                 { hira: 'おしらせ：らいしゅうのげつようび(12がつ28にち)は、としょかんがおやすみです。', roma: 'oshirase:raishuunogetsuyoubi(12gatsu28nichi)ha,toshokangaoyasumidesu.', label: 'お知らせ', emoji: '📚' }
             ]},
@@ -604,9 +605,165 @@
         function highlightKey(char) {
             document.querySelectorAll('.key-cap.active').forEach(el => el.classList.remove('active'));
             if (!char) return;
-            const upper = char.toUpperCase();
-            const keyEl = document.getElementById(`key-${upper}`);
+            const keyChar = /[a-z]/.test(char) ? char.toUpperCase() : char;
+            const keyEl = document.getElementById(`key-${keyChar}`);
             if (keyEl) keyEl.classList.add('active');
+        }
+
+
+        // ==========================================
+        // ローマ字の複数表記（si/shi等）と特殊文字への対応
+        // ==========================================
+        const KANA_VARIANTS = {
+            'あ':['a'],'い':['i'],'う':['u'],'え':['e'],'お':['o'],
+            'か':['ka'],'き':['ki'],'く':['ku'],'け':['ke'],'こ':['ko'],
+            'さ':['sa'],'し':['shi','si'],'す':['su'],'せ':['se'],'そ':['so'],
+            'た':['ta'],'ち':['chi','ti'],'つ':['tsu','tu'],'て':['te'],'と':['to'],
+            'な':['na'],'に':['ni'],'ぬ':['nu'],'ね':['ne'],'の':['no'],
+            'は':['ha'],'ひ':['hi'],'ふ':['hu','fu'],'へ':['he'],'ほ':['ho'],
+            'ま':['ma'],'み':['mi'],'む':['mu'],'め':['me'],'も':['mo'],
+            'や':['ya'],'ゆ':['yu'],'よ':['yo'],
+            'ら':['ra'],'り':['ri'],'る':['ru'],'れ':['re'],'ろ':['ro'],
+            'わ':['wa'],'を':['wo','o'],'ん':['nn','n'],
+            'が':['ga'],'ぎ':['gi'],'ぐ':['gu'],'げ':['ge'],'ご':['go'],
+            'ざ':['za'],'じ':['ji','zi'],'ず':['zu'],'ぜ':['ze'],'ぞ':['zo'],
+            'だ':['da'],'ぢ':['di','dji','ji'],'づ':['du','dzu','zu'],'で':['de'],'ど':['do'],
+            'ば':['ba'],'び':['bi'],'ぶ':['bu'],'べ':['be'],'ぼ':['bo'],
+            'ぱ':['pa'],'ぴ':['pi'],'ぷ':['pu'],'ぺ':['pe'],'ぽ':['po'],
+            'ぁ':['xa','la'],'ぃ':['xi','li'],'ぅ':['xu','lu'],'ぇ':['xe','le'],'ぉ':['xo','lo'],
+            'ゃ':['xya','lya'],'ゅ':['xyu','lyu'],'ょ':['xyo','lyo'],
+            'きゃ':['kya'],'きゅ':['kyu'],'きょ':['kyo'],
+            'しゃ':['sha','sya'],'しゅ':['shu','syu'],'しょ':['sho','syo'],
+            'ちゃ':['cha','tya','cya'],'ちゅ':['chu','tyu','cyu'],'ちょ':['cho','tyo','cyo'],
+            'にゃ':['nya'],'にゅ':['nyu'],'にょ':['nyo'],
+            'ひゃ':['hya'],'ひゅ':['hyu'],'ひょ':['hyo'],
+            'みゃ':['mya'],'みゅ':['myu'],'みょ':['myo'],
+            'りゃ':['rya'],'りゅ':['ryu'],'りょ':['ryo'],
+            'ぎゃ':['gya'],'ぎゅ':['gyu'],'ぎょ':['gyo'],
+            'じゃ':['ja','jya','zya'],'じゅ':['ju','jyu','zyu'],'じょ':['jo','jyo','zyo'],
+            'ぢゃ':['dya','ja'],'ぢゅ':['dyu','ju'],'ぢょ':['dyo','jo'],
+            'びゃ':['bya'],'びゅ':['byu'],'びょ':['byo'],
+            'ぴゃ':['pya'],'ぴゅ':['pyu'],'ぴょ':['pyo'],
+            'ふぁ':['fa','huxa','fuxa'],'ふぃ':['fi','huxi','fuxi'],'ふぇ':['fe','huxe','fuxe'],'ふぉ':['fo','huxo','fuxo'],
+            'うぃ':['wi','uxi','whi'],'うぇ':['we','uxe','whe'],'うぉ':['wo','uxo'],
+            'てぃ':['thi','texi','ti'],'でぃ':['dhi','dexi','di'],
+            'とぅ':['twu','toxu'],'どぅ':['dwu','doxu'],
+            'ちぇ':['che','tye','cye'],'しぇ':['she','sye'],'じぇ':['je','jye','zye'],
+            'つぁ':['tsa','tuxa'],'つぃ':['tsi','tuxi'],'つぇ':['tse','tuxe'],'つぉ':['tso','tuxo'],
+            'ゔ':['vu']
+        };
+
+        // 入力文字の正規化：全角記号・かっこ類を判定用の文字にそろえる
+        function normalizeInputChar(ch) {
+            const map = {
+                '！':'!','？':'?','：':':','、':',','。':'.','，':',','．':'.',
+                '［':'[','］':']','（':'(','）':')','｛':'[','｝':']',
+                '「':'[','」':']','『':'[','』':']','【':'[','】':']',
+                'ー':'-','－':'-','―':'-','・':'/','／':'/',
+                '；':';','＠':'@'
+            };
+            if (map[ch]) return map[ch];
+            // 全角英数字
+            const code = ch.charCodeAt(0);
+            if (code >= 0xFF10 && code <= 0xFF19) return String.fromCharCode(code - 0xFEE0);
+            if (code >= 0xFF21 && code <= 0xFF3A) return String.fromCharCode(code - 0xFEE0).toLowerCase();
+            if (code >= 0xFF41 && code <= 0xFF5A) return String.fromCharCode(code - 0xFEE0);
+            return ch.toLowerCase();
+        }
+
+        // 問題文（ひらがな等）を、入力候補つきの単位に分ける
+        function parseWordUnits(word) {
+            // カタカナをひらがなに変換（ー・記号はそのまま）
+            const text = word.hira.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+            const units = [];
+            let i = 0;
+            while (i < text.length) {
+                const two = text.slice(i, i + 2);
+                if (two.length === 2 && KANA_VARIANTS[two]) {
+                    units.push({ kana: two, variants: KANA_VARIANTS[two].slice() });
+                    i += 2;
+                    continue;
+                }
+                const ch = text[i];
+                if (ch === '・') {
+                    // 区切りの「・」は打たなくてよい
+                } else if (KANA_VARIANTS[ch]) {
+                    units.push({ kana: ch, variants: KANA_VARIANTS[ch].slice() });
+                } else if (ch === 'っ') {
+                    units.push({ kana: 'っ', variants: null }); // 次の単位で決める
+                } else if (ch === 'ー') {
+                    const prev = units.length ? units[units.length - 1].variants[0] : '';
+                    const vowel = (prev.match(/[aiueo]$/) || [''])[0];
+                    units.push({ kana: 'ー', variants: vowel ? ['-', vowel] : ['-'] });
+                } else {
+                    // 数字・記号などはそのまま1文字（正規化した形で判定）
+                    units.push({ kana: ch, variants: [normalizeInputChar(ch)] });
+                }
+                i += 1;
+            }
+            // 「っ」は次の音の子音を重ねる形＋xtu/ltu
+            units.forEach((u, idx) => {
+                if (u.variants === null) {
+                    const next = units[idx + 1];
+                    const heads = next ? [...new Set(next.variants.map(v => v[0]))] : [];
+                    u.variants = [...heads, 'xtu', 'ltu'];
+                }
+            });
+            return units;
+        }
+
+        let currentUnits = [];
+        let inputStates = []; // {unit, variant, offset} の候補一覧
+        let typedActual = '';
+
+        function resetWordInput(word) {
+            currentUnits = parseWordUnits(word);
+            typedActual = '';
+            inputStates = currentUnits.length
+                ? currentUnits[0].variants.map(v => ({ unit: 0, variant: v, offset: 0 }))
+                : [];
+        }
+
+        // 1文字入力を判定する。戻り値: 'ok' | 'miss' | 'complete'
+        function feedKey(rawChar) {
+            const ch = normalizeInputChar(rawChar);
+            const next = [];
+            const seen = new Set();
+            let completed = false;
+            const push = (s) => {
+                const key = s.unit + '|' + s.variant + '|' + s.offset;
+                if (!seen.has(key)) { seen.add(key); next.push(s); }
+            };
+            inputStates.forEach(s => {
+                if (s.variant[s.offset] !== ch) return;
+                if (s.offset + 1 < s.variant.length) {
+                    push({ unit: s.unit, variant: s.variant, offset: s.offset + 1 });
+                } else if (s.unit + 1 < currentUnits.length) {
+                    currentUnits[s.unit + 1].variants.forEach(v =>
+                        push({ unit: s.unit + 1, variant: v, offset: 0 }));
+                } else {
+                    completed = true;
+                }
+            });
+            if (!next.length && !completed) return 'miss';
+            typedActual += ch;
+            inputStates = next;
+            return completed ? 'complete' : 'ok';
+        }
+
+        // 表示用の残りローマ字（代表表記）
+        function remainingRoma() {
+            if (!inputStates.length) return '';
+            const sorted = inputStates.slice().sort((a, b) =>
+                a.unit - b.unit ||
+                (currentUnits[a.unit].variants.indexOf(a.variant) - currentUnits[b.unit].variants.indexOf(b.variant)) ||
+                b.offset - a.offset);
+            const s = sorted[0];
+            let rest = s.variant.slice(s.offset);
+            for (let u = s.unit + 1; u < currentUnits.length; u++) {
+                rest += currentUnits[u].variants[0];
+            }
+            return rest;
         }
 
         // ==========================================
@@ -623,6 +780,7 @@
 
             currentWordIdx = 0;
             typedIndex = 0;
+            resetWordInput(currentLevel.words[0]);
             combo = 0;
             score = 0;
             totalKeys = 0;
@@ -643,21 +801,17 @@
 
         function updateQuestionDisplay() {
             const word = currentLevel.words[currentWordIdx];
-            const roma = word.roma;
 
             document.getElementById('displayEmoji').textContent = word.emoji || '';
             document.getElementById('displayLabel').textContent = word.label || '';
             document.getElementById('displayHiragana').textContent = word.hira;
 
-            const typed = roma.slice(0, typedIndex);
-            const current = roma.charAt(typedIndex);
-            const rest = roma.slice(typedIndex + 1);
+            const rest = remainingRoma();
+            document.getElementById('romajiTyped').textContent = typedActual.toUpperCase();
+            document.getElementById('romajiCurrent').textContent = (rest.charAt(0) || '').toUpperCase();
+            document.getElementById('romajiRest').textContent = rest.slice(1).toUpperCase();
 
-            document.getElementById('romajiTyped').textContent = typed.toUpperCase();
-            document.getElementById('romajiCurrent').textContent = current.toUpperCase();
-            document.getElementById('romajiRest').textContent = rest.toUpperCase();
-
-            highlightKey(current);
+            highlightKey(rest.charAt(0));
 
             // プログレスバー更新
             const pct = (currentWordIdx / currentLevel.words.length) * 100;
@@ -675,10 +829,10 @@
             const word = currentLevel.words[currentWordIdx];
             if (!word) return;
 
-            const expected = word.roma.charAt(typedIndex).toLowerCase();
             totalKeys++;
+            const result = feedKey(inputChar);
 
-            if (inputChar.toLowerCase() === expected) {
+            if (result !== 'miss') {
                 // 正解！
                 typedIndex++;
                 combo++;
@@ -691,7 +845,7 @@
                     setTimeout(() => { popup.style.opacity = '0'; }, 600);
                 }
 
-                if (typedIndex >= word.roma.length) {
+                if (result === 'complete') {
                     // 1単語クリア
                     currentWordIdx++;
                     typedIndex = 0;
@@ -700,6 +854,7 @@
                         finishLevel();
                         return;
                     }
+                    resetWordInput(currentLevel.words[currentWordIdx]);
                 }
                 updateQuestionDisplay();
             } else {
@@ -786,8 +941,8 @@
                 quitGame();
                 return;
             }
-            // 修飾キーや機能キーは無視
-            if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+            // 修飾キーや機能キーは無視（Shiftは記号入力に必要なので許可）
+            if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.key.length !== 1) return;
             e.preventDefault();
             handleKeyInput(e.key);
         });
