@@ -1020,8 +1020,9 @@
 
             // 結果画面の反映
             const modeLabel = MODE_LABELS[currentMode];
-            document.getElementById('resultSub').textContent =
-                `${currentLevel.rank}級「${currentLevel.title}」${modeLabel}クリア！`;
+            document.getElementById('resultSub').textContent = currentMode === 'shiai'
+                ? `${currentLevel.rank}級「${currentLevel.title}」試合クリア！`
+                : `${currentLevel.rank}級「${currentLevel.title}」${modeLabel}が終わったよ（クリアは試合だけ）`;
             document.getElementById('resultStars').textContent =
                 currentMode === 'shiai' ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '';
             document.getElementById('resTime').textContent = `${elapsed}秒`;
@@ -1048,14 +1049,19 @@
 
             // 1級の場合は「つぎの級へ」ボタンを隠す
             const nextBtn = document.getElementById('btnNextLevel');
-            if (currentLevel.rank === 1) {
+            if (currentLevel.rank === 1 && currentMode === 'shiai') {
                 nextBtn.classList.add('hidden');
                 document.getElementById('resultEmoji').textContent = '👑';
                 document.getElementById('resultTitle').textContent = 'ぜんきゅうクリア！！';
-            } else {
+            } else if (currentMode === 'shiai') {
                 nextBtn.classList.remove('hidden');
                 document.getElementById('resultEmoji').textContent = '🎉';
                 document.getElementById('resultTitle').textContent = 'クリアおめでとう！';
+            } else {
+                // 自主トレ・練習試合は練習なので「クリア」とは言わない
+                nextBtn.classList.toggle('hidden', currentLevel.rank === 1);
+                document.getElementById('resultEmoji').textContent = '💪';
+                document.getElementById('resultTitle').textContent = '練習おつかれさま！';
             }
 
             showScreen('result');
