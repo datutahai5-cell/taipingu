@@ -711,24 +711,24 @@
         function renderTown() {
             updateCoinDisplay();
             // 街シーン（森・道路・土地・建物）
+            // 区画は道路をはさんで並ぶ。土地96×48、区画の間隔108×54で、すき間が道になる
             const W = 820, H = 540, cx = W / 2;
             const tileW = 96, tileH = 48, cols = 6, rows = 4;
-            const originY = 146;
-            const plotCenter = (i) => {
-                const col = i % cols, row = Math.floor(i / cols);
-                return {
-                    x: cx + (col - row) * tileW / 2 + (rows - cols) * tileW / 4,
-                    y: originY + (col + row) * tileH / 2 + tileH / 2
-                };
-            };
+            const stepX = 54, stepY = 27;
+            // col・rowは小数も可（道の中心線を引くため）
+            const gridPoint = (col, row) => ({
+                x: cx - stepX + (col - row) * stepX,
+                y: 162 + (col + row) * stepY
+            });
+            const plotCenter = (i) => gridPoint(i % cols, Math.floor(i / cols));
             // 森の木（決まった並びで散らす）
             let seed = 42;
             const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
             let forest = '';
-            for (let i = 0; i < 150; i++) {
+            for (let i = 0; i < 170; i++) {
                 const tx = 14 + rand() * (W - 28), ty = 16 + rand() * (H - 32);
-                // 街の菱形の中は避ける
-                const inTown = Math.abs(tx - cx) / 292 + Math.abs(ty - 265) / 190 < 1;
+                // 街の区画の中は避ける
+                const inTown = Math.abs(tx - cx) / 300 + Math.abs(ty - 270) / 190 < 1;
                 if (inTown) continue;
                 const r = 9 + rand() * 9;
                 const greens = ['#2e7d32', '#388e3c', '#43a047', '#558b2f', '#689f38'];
@@ -736,6 +736,22 @@
                 forest += `<rect x="${tx - 1.6}" y="${ty + r * 0.5}" width="3.2" height="7" fill="#8a5a2b"/>
                            <circle cx="${tx}" cy="${ty}" r="${r}" fill="${g}"/>
                            <circle cx="${tx - r * 0.35}" cy="${ty - r * 0.3}" r="${r * 0.45}" fill="rgba(255,255,255,0.16)"/>`;
+            }
+            // 街全体の地面（アスファルト）。区画のすき間がそのまま道になる
+            const corner = (col, row, dx, dy) => { const q = gridPoint(col, row); return `${q.x + dx},${q.y + dy}`; };
+            const townPoly = [
+                corner(0, 0, 0, -tileH / 2 - 14), corner(cols - 1, 0, tileW / 2 + 28, 14),
+                corner(cols - 1, rows - 1, 0, tileH / 2 + 14), corner(0, rows - 1, -tileW / 2 - 28, -14)
+            ].join(' ');
+            // 道の中心線（区画と区画の真ん中）
+            let roadLines = '';
+            for (let r = 0; r < rows - 1; r++) {
+                const a = gridPoint(-0.75, r + 0.5), b = gridPoint(cols - 0.25, r + 0.5);
+                roadLines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f5f5f5" stroke-width="3" stroke-dasharray="14 12" opacity="0.9"/>`;
+            }
+            for (let c = 0; c < cols - 1; c++) {
+                const a = gridPoint(c + 0.5, -0.75), b = gridPoint(c + 0.5, rows - 0.25);
+                roadLines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f5f5f5" stroke-width="3" stroke-dasharray="14 12" opacity="0.9"/>`;
             }
             // 土地タイルと建物（奥から手前へ描く）
             const order = [...Array(TOWN_PLOTS).keys()].sort((a, b) => {
@@ -745,9 +761,11 @@
             let tiles = '', buildingsSvg = '';
             order.forEach(i => {
                 const { x, y } = plotCenter(i);
+                const col = i % cols, row = Math.floor(i / cols);
                 const b = BUILDINGS.find(v => v.id === townData.plots[i]);
+                const fill = b ? '#a9bd63' : ((col + row) % 2 ? '#b7c96e' : '#c2d47a');
                 tiles += `<polygon points="${x},${y - tileH / 2} ${x + tileW / 2},${y} ${x},${y + tileH / 2} ${x - tileW / 2},${y}"
-                    fill="${b ? '#a9bd63' : '#b7c96e'}" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"
+                    fill="${fill}" stroke="#e8e4d8" stroke-width="3" stroke-linejoin="round"
                     style="cursor:pointer" onclick="tapPlot(${i})"><title>${b ? b.name : '空いている土地'}</title></polygon>`;
                 if (b) buildingsSvg += `<g style="cursor:pointer" onclick="tapPlot(${i})">${isoBuilding(b.id, x, y + 6, i)}</g>`;
             });
@@ -755,10 +773,8 @@
             <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="まちの様子">
                 <rect width="${W}" height="${H}" fill="#b3c26b"/>
                 ${forest}
-                <polygon points="${cx},72 ${cx + 302},265 ${cx},458 ${cx - 302},265" fill="#5d5d5d"/>
-                <polygon points="${cx},72 ${cx + 302},265 ${cx},458 ${cx - 302},265" fill="none" stroke="#9e9e9e" stroke-width="6"/>
-                <polygon points="${cx},92 ${cx + 278},265 ${cx},438 ${cx - 278},265" fill="#aec465"/>
-                <polygon points="${cx},82 ${cx + 290},265 ${cx},448 ${cx - 290},265" fill="none" stroke="#f5f5f5" stroke-width="3" stroke-dasharray="16 14" opacity="0.85" transform="translate(0,0) scale(1)"/>
+                <polygon points="${townPoly}" fill="#616161" stroke="#9e9e9e" stroke-width="8" stroke-linejoin="round"/>
+                ${roadLines}
                 ${tiles}
                 ${buildingsSvg}
             </svg>`;
