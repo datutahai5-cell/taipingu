@@ -694,9 +694,9 @@
             const imgList = BUILDING_IMAGES[id];
             if (imgList && imgList.length) {
                 const src = imgList[Math.abs(seed || 0) % imgList.length];
-                const sizes = { tree: [68, 78], house: [94, 82], mansion: [92, 84], factory: [96, 86],
-                    library: [88, 84], building: [86, 108], tower: [80, 118], school: [100, 86],
-                    shop: [92, 80], station: [100, 72], hospital: [86, 84], park: [96, 68], parking: [96, 76] };
+                const sizes = { tree: [46, 54], house: [66, 58], mansion: [64, 58], factory: [68, 60],
+                    library: [62, 58], building: [58, 76], tower: [54, 84], school: [70, 60],
+                    shop: [64, 56], station: [70, 50], hospital: [60, 58], park: [66, 46], parking: [66, 52] };
                 const [iw, ih] = sizes[id] || [84, 84];
                 return shadow + `<image href="${src}" x="${x - iw / 2}" y="${y + 8 - ih}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMax meet"/>`;
             }
