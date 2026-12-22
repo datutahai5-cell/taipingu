@@ -698,7 +698,7 @@
                     library: [62, 58], building: [58, 76], tower: [54, 84], school: [70, 60],
                     shop: [64, 56], station: [70, 50], hospital: [60, 58], park: [66, 46], parking: [66, 52] };
                 const [iw, ih] = sizes[id] || [84, 84];
-                return shadow + `<image href="${src}" x="${x - iw / 2}" y="${y + 14 - ih}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMax meet"/>`;
+                return `<image href="${src}" x="${x - iw / 2}" y="${y + 14 - ih}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMax meet"/>`;
             }
             const box = (w, d, ht, left, right, top) => `
                 <polygon points="${x - w},${y - ht} ${x},${y - ht + d / 2} ${x},${y + d / 2} ${x - w},${y}" fill="${left}"/>
