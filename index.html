@@ -269,214 +269,212 @@
         const KEYBOARD_ROWS = [
             ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'],
             ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-            ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '!', '?']
         ];
 
         // ==========================================
         // 2. 30級〜1級 問題データ
         // ==========================================
         const LEVELS = [
-            { rank: 30, title: 'ホームポジション(左)', emoji: '👈', words: [
-                { hira: 'あ・す・で・ふ', roma: 'asdf', label: 'ひだりてのきほん', emoji: '⌨️' },
-                { hira: 'ふ・で・す・あ', roma: 'fdsa', label: 'ひだりてのきほん', emoji: '⌨️' },
-                { hira: 'あ・あ・ふ・ふ', roma: 'aaff', label: 'ゆびをおぼえよう', emoji: '✋' },
-                { hira: 'す・で・す・で', roma: 'sdsd', label: 'ゆびをおぼえよう', emoji: '✋' },
-                { hira: 'あ・す・で・ふ・ぐ', roma: 'asdfg', label: 'ひとさしゆびをのばす', emoji: '👆' }
+            { rank: 30, title: 'ホームポジションの単キー', emoji: '🏠', words: [
+                { hira: 'F・J', roma: 'fj', label: 'ひとさしゆびのポチ', emoji: '⌨️' },
+                { hira: 'D・K', roma: 'dk', label: 'なかゆび', emoji: '⌨️' },
+                { hira: 'S・L', roma: 'sl', label: 'くすりゆび', emoji: '⌨️' },
+                { hira: 'A・;', roma: 'a;', label: 'こゆび', emoji: '⌨️' },
+                { hira: 'F・J・D・K', roma: 'fjdk', label: 'りょうてでうとう', emoji: '🙌' }
             ]},
-            { rank: 29, title: 'ホームポジション(右)', emoji: '👉', words: [
-                { hira: 'じ・け・える', roma: 'jkl', label: 'みぎてのきほん', emoji: '⌨️' },
-                { hira: 'える・け・じ', roma: 'lkj', label: 'みぎてのきほん', emoji: '⌨️' },
-                { hira: 'じ・じ・け・け', roma: 'jjkk', label: 'ゆびをおぼえよう', emoji: '🤚' },
-                { hira: 'は・じ・け・える', roma: 'hjkl', label: 'ひとさしゆびをのばす', emoji: '👆' },
-                { hira: 'ふ・じ・け・あ', roma: 'fjka', label: 'りょうてできほん', emoji: '🙌' }
-            ]},
-            { rank: 28, title: 'ぼいん（あいうえお）', emoji: '🔤', words: [
+            { rank: 29, title: '母音キーの単独入力', emoji: '🔤', words: [
                 { hira: 'あ', roma: 'a', label: 'ぼいんの「あ」', emoji: '🐜' },
                 { hira: 'い', roma: 'i', label: 'ぼいんの「い」', emoji: '🐶' },
                 { hira: 'う', roma: 'u', label: 'ぼいんの「う」', emoji: '🐰' },
                 { hira: 'え', roma: 'e', label: 'ぼいんの「え」', emoji: '🎨' },
                 { hira: 'お', roma: 'o', label: 'ぼいんの「お」', emoji: '👹' }
             ]},
-            { rank: 27, title: 'ぼいんのれんしゅう', emoji: '🌟', words: [
-                { hira: 'あいうえお', roma: 'aiueo', label: 'じゅんばんにうとう', emoji: '1️⃣' },
-                { hira: 'おえういあ', roma: 'oeuia', label: 'ぎゃくからうとう', emoji: '🔄' },
-                { hira: 'あい', roma: 'ai', label: '愛', emoji: '❤️' },
-                { hira: 'うえ', roma: 'ue', label: '上', emoji: '⬆️' },
-                { hira: 'あお', roma: 'ao', label: '青', emoji: '🔵' }
-            ]},
-            { rank: 26, title: 'かぎょう（かきくけこ）', emoji: '🐢', words: [
-                { hira: 'かきくけこ', roma: 'kakikukeko', label: 'かぎょうのきほん', emoji: '⌨️' },
-                { hira: 'かお', roma: 'kao', label: '顔', emoji: '😊' },
-                { hira: 'えき', roma: 'eki', label: '駅', emoji: '🚉' },
+            { rank: 28, title: 'あ行・か行', emoji: '🐢', words: [
+                { hira: 'あいうえお', roma: 'aiueo', label: 'あぎょう', emoji: '⌨️' },
+                { hira: 'かきくけこ', roma: 'kakikukeko', label: 'かぎょう', emoji: '⌨️' },
+                { hira: 'あか', roma: 'aka', label: '赤', emoji: '🔴' },
                 { hira: 'いけ', roma: 'ike', label: '池', emoji: '💧' },
                 { hira: 'こえ', roma: 'koe', label: '声', emoji: '🗣️' }
             ]},
-            { rank: 25, title: 'さぎょう（さしすせそ）', emoji: '🐒', words: [
-                { hira: 'さしすせそ', roma: 'sasisuseso', label: 'さぎょうのきほん', emoji: '⌨️' },
-                { hira: 'あさ', roma: 'asa', label: '朝', emoji: '🌅' },
-                { hira: 'いす', roma: 'isu', label: '椅子', emoji: '🪑' },
-                { hira: 'すし', roma: 'susi', label: '寿司', emoji: '🍣' },
-                { hira: 'うそ', roma: 'uso', label: '嘘', emoji: '🤥' }
+            { rank: 27, title: 'さ行・た行', emoji: '🐒', words: [
+                { hira: 'さしすせそ', roma: 'sashisuseso', label: 'さぎょう（しはshi）', emoji: '⌨️' },
+                { hira: 'たちつてと', roma: 'tachitsuteto', label: 'たぎょう（ちはchi、つはtsu）', emoji: '⌨️' },
+                { hira: 'すし', roma: 'sushi', label: '寿司', emoji: '🍣' },
+                { hira: 'くつ', roma: 'kutsu', label: '靴', emoji: '👟' },
+                { hira: 'ちず', roma: 'chizu', label: '地図', emoji: '🗺️' }
             ]},
-            { rank: 24, title: 'たぎょう（たちつてと）', emoji: '🐙', words: [
-                { hira: 'たちつてと', roma: 'tatituteto', label: 'たぎょうのきほん', emoji: '⌨️' },
-                { hira: 'たこ', roma: 'tako', label: '蛸', emoji: '🐙' },
-                { hira: 'くつ', roma: 'kutu', label: '靴', emoji: '👟' },
-                { hira: 'うた', roma: 'uta', label: '歌', emoji: '🎵' },
-                { hira: 'いと', roma: 'ito', label: '糸', emoji: '🧵' }
-            ]},
-            { rank: 23, title: 'なぎょう（なにぬねの）', emoji: '🐱', words: [
-                { hira: 'なにぬねの', roma: 'naninuneno', label: 'なぎょうのきほん', emoji: '⌨️' },
-                { hira: 'なす', roma: 'nasu', label: '茄子', emoji: '🍆' },
-                { hira: 'いぬ', roma: 'inu', label: '犬', emoji: '🐶' },
+            { rank: 26, title: 'な行・は行', emoji: '🐱', words: [
+                { hira: 'なにぬねの', roma: 'naninuneno', label: 'なぎょう', emoji: '⌨️' },
+                { hira: 'はひふへほ', roma: 'hahihuheho', label: 'はぎょう（ふはhu）', emoji: '⌨️' },
                 { hira: 'ねこ', roma: 'neko', label: '猫', emoji: '🐱' },
-                { hira: 'つの', roma: 'tuno', label: '角', emoji: '🦌' }
-            ]},
-            { rank: 22, title: 'はぎょう（はひふへほ）', emoji: '🌸', words: [
-                { hira: 'はひふへほ', roma: 'hahihuheho', label: 'はぎょうのきほん', emoji: '⌨️' },
                 { hira: 'はな', roma: 'hana', label: '花', emoji: '🌸' },
-                { hira: 'ふね', roma: 'hune', label: '船', emoji: '🚢' },
-                { hira: 'ほし', roma: 'hosi', label: '星', emoji: '⭐' },
-                { hira: 'あひる', roma: 'ahiru', label: '家鴨', emoji: '🦆' }
+                { hira: 'ふね', roma: 'hune', label: '船', emoji: '🚢' }
             ]},
-            { rank: 21, title: 'まぎょう（まみむめも）', emoji: '🍑', words: [
-                { hira: 'まみむめも', roma: 'mamimumemo', label: 'まぎょうのきほん', emoji: '⌨️' },
+            { rank: 25, title: 'ま行・や行', emoji: '🍑', words: [
+                { hira: 'まみむめも', roma: 'mamimumemo', label: 'まぎょう', emoji: '⌨️' },
+                { hira: 'やゆよ', roma: 'yayuyo', label: 'やぎょう', emoji: '⌨️' },
                 { hira: 'やま', roma: 'yama', label: '山', emoji: '⛰️' },
                 { hira: 'うみ', roma: 'umi', label: '海', emoji: '🌊' },
-                { hira: 'あめ', roma: 'ame', label: '雨', emoji: '☔' },
-                { hira: 'もも', roma: 'momo', label: '桃', emoji: '🍑' }
+                { hira: 'ゆき', roma: 'yuki', label: '雪', emoji: '⛄' }
             ]},
-            { rank: 20, title: 'や・ら・わぎょう', emoji: '🦁', words: [
-                { hira: 'やゆよ', roma: 'yayuyo', label: 'やぎょう', emoji: '⌨️' },
+            { rank: 24, title: 'ら行・わ行・ん', emoji: '🦁', words: [
                 { hira: 'らりるれろ', roma: 'rarirurero', label: 'らぎょう', emoji: '⌨️' },
-                { hira: 'わをん', roma: 'wawonn', label: 'わぎょう（「ん」はnn）', emoji: '⌨️' },
+                { hira: 'わを', roma: 'wawo', label: 'わぎょう', emoji: '⌨️' },
+                { hira: 'ほん', roma: 'honn', label: '本（んはnn）', emoji: '📕' },
                 { hira: 'そら', roma: 'sora', label: '空', emoji: '☁️' },
-                { hira: 'よる', roma: 'yoru', label: '夜', emoji: '🌙' }
+                { hira: 'かん', roma: 'kann', label: '缶（んはnn）', emoji: '🥫' }
             ]},
-            { rank: 19, title: 'だくおん(が・ざ行)', emoji: '🐊', words: [
-                { hira: 'がぎぐげご', roma: 'gagigugego', label: 'がぎょう', emoji: '⌨️' },
-                { hira: 'ざじずぜぞ', roma: 'zazizuzezo', label: 'ざぎょう', emoji: '⌨️' },
-                { hira: 'かぎ', roma: 'kagi', label: '鍵', emoji: '🔑' },
-                { hira: 'かぜ', roma: 'kaze', label: '風', emoji: '🍃' },
-                { hira: 'ぞう', roma: 'zou', label: '象', emoji: '🐘' }
+            { rank: 23, title: 'あ行〜わ行ランダム1文字', emoji: '⚡', words: [
+                { hira: 'かすねとゆ', roma: 'kasunetoyu', label: 'ランダムにうとう', emoji: '⚡' },
+                { hira: 'りはもちあ', roma: 'rihamochia', label: 'ランダムにうとう', emoji: '⚡' },
+                { hira: 'せゆくなら', roma: 'seyukunara', label: 'ランダムにうとう', emoji: '⚡' },
+                { hira: 'とみへさよ', roma: 'tomihesayo', label: 'ランダムにうとう', emoji: '⚡' },
+                { hira: 'ぬらおけし', roma: 'nuraokeshi', label: 'ランダムにうとう', emoji: '⚡' }
             ]},
-            { rank: 18, title: 'だくおん(だ・ば行)', emoji: '🍇', words: [
-                { hira: 'だぢづでど', roma: 'dadidudedo', label: 'だぎょう', emoji: '⌨️' },
-                { hira: 'ばびぶべぼ', roma: 'babibubebo', label: 'ばぎょう', emoji: '⌨️' },
-                { hira: 'まど', roma: 'mado', label: '窓', emoji: '🪟' },
-                { hira: 'ばなな', roma: 'banana', label: 'バナナ', emoji: '🍌' },
-                { hira: 'ぶどう', roma: 'budou', label: '葡萄', emoji: '🍇' }
+            { rank: 22, title: '基本の2文字単語', emoji: '🐶', words: [
+                { hira: 'いぬ', roma: 'inu', label: '犬', emoji: '🐶' },
+                { hira: 'ねこ', roma: 'neko', label: '猫', emoji: '🐱' },
+                { hira: 'やま', roma: 'yama', label: '山', emoji: '⛰️' },
+                { hira: 'かわ', roma: 'kawa', label: '川', emoji: '🏞️' },
+                { hira: 'そら', roma: 'sora', label: '空', emoji: '☁️' }
             ]},
-            { rank: 17, title: 'はんだくおん(ぱ行)', emoji: '🐼', words: [
-                { hira: 'ぱぴぷぺぽ', roma: 'papipupepo', label: 'ぱぎょう', emoji: '⌨️' },
-                { hira: 'ぱん', roma: 'pann', label: 'パン', emoji: '🍞' },
-                { hira: 'ぱんだ', roma: 'pannda', label: 'パンダ', emoji: '🐼' },
-                { hira: 'ぴあの', roma: 'piano', label: 'ピアノ', emoji: '🎹' },
-                { hira: 'ぽけっと', roma: 'poketto', label: 'ポケット', emoji: '👕' }
-            ]},
-            { rank: 16, title: 'ちいさい「っ」', emoji: '🍎', words: [
-                { hira: 'らっぱ', roma: 'rappa', label: 'pをかさねてうとう', emoji: '🎺' },
-                { hira: 'きって', roma: 'kitte', label: 'tをかさねてうとう', emoji: '📮' },
-                { hira: 'さっか', roma: 'sakka', label: 'kをかさねてうとう', emoji: '⚽' },
-                { hira: 'がっこう', roma: 'gakkou', label: '学校', emoji: '🏫' },
-                { hira: 'こっぷ', roma: 'koppu', label: 'コップ', emoji: '🥛' }
-            ]},
-            { rank: 15, title: 'ようおん（きゃ・しゃ）', emoji: '🚂', words: [
-                { hira: 'きゃく', roma: 'kyaku', label: '客', emoji: '👥' },
-                { hira: 'しゃしん', roma: 'syasinn', label: '写真', emoji: '📷' },
-                { hira: 'でんしゃ', roma: 'dennsya', label: '電車', emoji: '電車' },
-                { hira: 'きゅうり', roma: 'kyuuri', label: '胡瓜', emoji: '🥒' },
-                { hira: 'じゅーす', roma: 'jyu-su', label: 'ジュース', emoji: '🧃' }
-            ]},
-            { rank: 14, title: 'ようおん（ちゃ・にゃ）', emoji: '🍵', words: [
-                { hira: 'おちゃ', roma: 'otya', label: 'お茶', emoji: '🍵' },
-                { hira: 'ちょこ', roma: 'tyoko', label: 'チョコ', emoji: '🍫' },
-                { hira: 'ぎゅうにゅう', roma: 'gyuunyuu', label: '牛乳', emoji: '🥛' },
-                { hira: 'りょうり', roma: 'ryouri', label: '料理', emoji: '🍳' },
-                { hira: 'ひゃく', roma: 'hyaku', label: '百', emoji: '💯' }
-            ]},
-            { rank: 13, title: 'おいしいくだもの', emoji: '🍓', words: [
-                { hira: 'いちご', roma: 'itigo', label: '苺', emoji: '🍓' },
+            { rank: 21, title: '基本の3〜4文字単語', emoji: '🍎', words: [
                 { hira: 'りんご', roma: 'rinngo', label: '林檎', emoji: '🍎' },
                 { hira: 'みかん', roma: 'mikann', label: '蜜柑', emoji: '🍊' },
-                { hira: 'すいか', roma: 'suika', label: '西瓜', emoji: '🍉' },
-                { hira: 'めろん', roma: 'meronn', label: 'メロン', emoji: '🍈' }
+                { hira: 'つくえ', roma: 'tsukue', label: '机', emoji: '🪑' },
+                { hira: 'とけい', roma: 'tokei', label: '時計', emoji: '🕰️' },
+                { hira: 'さくら', roma: 'sakura', label: '桜', emoji: '🌸' }
             ]},
-            { rank: 12, title: 'どうぶつのなまえ', emoji: '🦓', words: [
-                { hira: 'きりん', roma: 'kirinn', label: '麒麟', emoji: '🦒' },
-                { hira: 'しまうま', roma: 'simauma', label: '縞馬', emoji: '🦓' },
-                { hira: 'らいおん', roma: 'raionn', label: 'ライオン', emoji: '🦁' },
-                { hira: 'ぺんぎん', roma: 'pennginn', label: 'ペンギン', emoji: '🐧' },
-                { hira: 'うさぎ', roma: 'usagi', label: '兎', emoji: '🐰' }
+            { rank: 20, title: '濁音（が・ざ・だ・ば行）', emoji: '🐊', words: [
+                { hira: 'がぎぐげご', roma: 'gagigugego', label: 'がぎょう', emoji: '⌨️' },
+                { hira: 'ざじずぜぞ', roma: 'zajizuzezo', label: 'ざぎょう（じはji）', emoji: '⌨️' },
+                { hira: 'だぢづでど', roma: 'dadidudedo', label: 'だぎょう', emoji: '⌨️' },
+                { hira: 'ばびぶべぼ', roma: 'babibubebo', label: 'ばぎょう', emoji: '⌨️' },
+                { hira: 'かぜ', roma: 'kaze', label: '風', emoji: '🍃' }
             ]},
-            { rank: 11, title: 'のりもののなまえ', emoji: '🚑', words: [
+            { rank: 19, title: '半濁音（ぱ行）', emoji: '🐼', words: [
+                { hira: 'ぱぴぷぺぽ', roma: 'papipupepo', label: 'ぱぎょう', emoji: '⌨️' },
+                { hira: 'ぱん', roma: 'pann', label: 'パン', emoji: '🍞' },
+                { hira: 'えんぴつ', roma: 'ennpitsu', label: '鉛筆', emoji: '✏️' },
+                { hira: 'ぱんだ', roma: 'pannda', label: 'パンダ', emoji: '🐼' },
+                { hira: 'ぽけっと', roma: 'poketto', label: 'ポケット', emoji: '👕' }
+            ]},
+            { rank: 18, title: '長音・ハイフン（ー）', emoji: '🍰', words: [
+                { hira: 'けーき', roma: 'ke-ki', label: 'ケーキ', emoji: '🍰' },
+                { hira: 'らーめん', roma: 'ra-menn', label: 'ラーメン', emoji: '🍜' },
+                { hira: 'げーむ', roma: 'ge-mu', label: 'ゲーム', emoji: '🎮' },
+                { hira: 'すーぷ', roma: 'su-pu', label: 'スープ', emoji: '🍲' },
+                { hira: 'かーど', roma: 'ka-do', label: 'カード', emoji: '🃏' }
+            ]},
+            { rank: 17, title: '促音（っ）', emoji: '⚽', words: [
+                { hira: 'きって', roma: 'kitte', label: '切手', emoji: '📮' },
+                { hira: 'がっこう', roma: 'gakkou', label: '学校', emoji: '🏫' },
+                { hira: 'さっかー', roma: 'sakka-', label: 'サッカー', emoji: '⚽' },
+                { hira: 'ずっと', roma: 'zutto', label: 'ずっと', emoji: '⏳' },
+                { hira: 'いっぱい', roma: 'ippai', label: 'いっぱい', emoji: '🥛' }
+            ]},
+            { rank: 16, title: '拗音（きゃ・しゃ・ちゃ）', emoji: '🚂', words: [
+                { hira: 'きょうしつ', roma: 'kyoushitsu', label: '教室', emoji: '🏫' },
+                { hira: 'しゃしん', roma: 'shashinn', label: '写真', emoji: '📷' },
+                { hira: 'おちゃ', roma: 'ocha', label: 'お茶', emoji: '🍵' },
+                { hira: 'りゅう', roma: 'ryuu', label: '竜', emoji: '🐉' },
+                { hira: 'ひゃく', roma: 'hyaku', label: '百', emoji: '💯' }
+            ]},
+            { rank: 15, title: '濁音・半濁音の拗音', emoji: '🥛', words: [
+                { hira: 'ぎゅうにゅう', roma: 'gyuunnyuu', label: '牛乳', emoji: '🥛' },
+                { hira: 'じゃがいも', roma: 'jagaimo', label: 'じゃがいも', emoji: '🥔' },
+                { hira: 'びょういん', roma: 'byouinn', label: '病院', emoji: '🏥' },
+                { hira: 'じゅんばん', roma: 'junnbann', label: '順番', emoji: '🔢' },
+                { hira: 'ぴょんぴょん', roma: 'pyonnpyonn', label: 'ぴょんぴょん', emoji: '🐰' }
+            ]},
+            { rank: 14, title: '外来語の特殊な組み合わせ', emoji: '🌍', words: [
+                { hira: 'ふぁいと', roma: 'faito', label: 'ファイト', emoji: '🔥' },
+                { hira: 'ぱーてぃ', roma: 'pa-thi', label: 'パーティ', emoji: '🎉' },
+                { hira: 'うぃんく', roma: 'winnku', label: 'ウィンク', emoji: '😉' },
+                { hira: 'ちぇっく', roma: 'chekku', label: 'チェック', emoji: '✅' },
+                { hira: 'ふぉーく', roma: 'fo-ku', label: 'フォーク', emoji: '🍴' }
+            ]},
+            { rank: 13, title: '日常のあいさつ・短い言葉', emoji: '👋', words: [
+                { hira: 'おはよう', roma: 'ohayou', label: '朝のあいさつ', emoji: '🌅' },
+                { hira: 'ありがとう', roma: 'arigatou', label: '感謝の言葉', emoji: '🙏' },
+                { hira: 'こんにちは', roma: 'konnnichiha', label: '昼のあいさつ', emoji: '☀️' },
+                { hira: 'こんばんは', roma: 'konnbannha', label: '夜のあいさつ', emoji: '🌙' },
+                { hira: 'さようなら', roma: 'sayounara', label: '別れのあいさつ', emoji: '👋' }
+            ]},
+            { rank: 12, title: '身近な名詞・動詞ミックス', emoji: '🚲', words: [
+                { hira: 'じてんしゃ', roma: 'jitennsha', label: '自転車', emoji: '🚲' },
                 { hira: 'ひこうき', roma: 'hikouki', label: '飛行機', emoji: '✈️' },
-                { hira: 'しょうぼうしゃ', roma: 'syoubousya', label: '消防車', emoji: '🚒' },
-                { hira: 'きゅうきゅうしゃ', roma: 'kyuukyuusya', label: '救急車', emoji: '🚑' },
-                { hira: 'しんかんせん', roma: 'sinnkannsenn', label: '新幹線', emoji: '🚄' },
-                { hira: 'じてんしゃ', roma: 'zitennsya', label: '自転車', emoji: '🚲' }
+                { hira: 'たべもの', roma: 'tabemono', label: '食べ物', emoji: '🍱' },
+                { hira: 'あそびます', roma: 'asobimasu', label: '遊びます', emoji: '🎈' },
+                { hira: 'よみます', roma: 'yomimasu', label: '読みます', emoji: '📖' }
             ]},
-            { rank: 10, title: 'あいさつのことば', emoji: '👋', words: [
-                { hira: 'おはよう', roma: 'ohayou', label: 'あさのあいさつ', emoji: '🌅' },
-                { hira: 'こんにちは', roma: 'konnnitiha', label: 'ひるのあいさつ', emoji: '☀️' },
-                { hira: 'こんばんは', roma: 'konnbannha', label: 'よるのあいさつ', emoji: '🌙' },
-                { hira: 'ありがとう', roma: 'arigatou', label: 'かんしゃのことば', emoji: '🙏' },
-                { hira: 'おやすみなさい', roma: 'oyasuminasai', label: 'ねるときのあいさつ', emoji: '💤' }
+            { rank: 11, title: '数字キーと数字混じり', emoji: '🔢', words: [
+                { hira: '12345', roma: '12345', label: '数字をうとう', emoji: '🔢' },
+                { hira: '67890', roma: '67890', label: '数字をうとう', emoji: '🔢' },
+                { hira: '3にん', roma: '3ninn', label: '3人', emoji: '👥' },
+                { hira: '10ぽん', roma: '10ponn', label: '10本', emoji: '✏️' },
+                { hira: '2026ねん', roma: '2026nenn', label: '2026年', emoji: '📅' }
             ]},
-            { rank: 9, title: 'きせつのことば', emoji: '🍂', words: [
-                { hira: 'はるのさくら', roma: 'harunosakura', label: '春の桜', emoji: '🌸' },
-                { hira: 'なつのうみ', roma: 'natunoumi', label: '夏の海', emoji: '🏖️' },
-                { hira: 'あきのもみじ', roma: 'akinomomizi', label: '秋の紅葉', emoji: '🍁' },
-                { hira: 'ふゆのゆき', roma: 'huyunoyuki', label: '冬の雪', emoji: '⛄' },
-                { hira: 'にほんのしき', roma: 'nihonnnosiki', label: '日本の四季', emoji: '🇯🇵' }
-            ]},
-            { rank: 8, title: 'がっこうのせいかつ', emoji: '🎒', words: [
-                { hira: 'こくごのじゅぎょう', roma: 'kokugonozyugyou', label: '国語の授業', emoji: '📖' },
-                { hira: 'さんすうのもんだい', roma: 'sannsuunomonndai', label: '算数の問題', emoji: '📐' },
-                { hira: 'たのしいきゅうしょく', roma: 'tanosiikyuusyoku', label: '楽しい給食', emoji: '🍛' },
-                { hira: 'ひるやすみのうんどう', roma: 'hiruyasuminounndou', label: '昼休みの運動', emoji: '🏃' },
-                { hira: 'ともだちとあそぶ', roma: 'tomodatitoasobu', label: '友達と遊ぶ', emoji: '🤝' }
-            ]},
-            { rank: 7, title: 'みじかいぶんしょう', emoji: '✏️', words: [
-                { hira: 'きょうもいいおてんき', roma: 'kyoumoiiotennki', label: '今日もいいお天気', emoji: '☀️' },
+            { rank: 10, title: '短いフレーズ', emoji: '✏️', words: [
+                { hira: 'きょうはいいおてんき', roma: 'kyouhaiiotennki', label: '今日はいいお天気', emoji: '☀️' },
                 { hira: 'あさごはんをたべた', roma: 'asagohannwotabeta', label: '朝ごはんを食べた', emoji: '🍚' },
-                { hira: 'はやくうさぎがはしる', roma: 'hayakuusagigahasiru', label: '早く兎が走る', emoji: '🐇' },
-                { hira: 'おおきなにじがでた', roma: 'ookinanizigadeta', label: '大きな虹が出た', emoji: '🌈' },
-                { hira: 'ほんをよむのがすき', roma: 'honnwoyomunogasuki', label: '本を読むのが好き', emoji: '📚' }
+                { hira: 'ともだちとあそぶ', roma: 'tomodachitoasobu', label: '友達と遊ぶ', emoji: '🤝' },
+                { hira: 'ほんをよむのがすき', roma: 'honnwoyomunogasuki', label: '本を読むのが好き', emoji: '📚' },
+                { hira: 'おおきなにじがでた', roma: 'ookinanijigadeta', label: '大きな虹が出た', emoji: '🌈' }
             ]},
-            { rank: 6, title: 'にほんのことわざ', emoji: '📜', words: [
-                { hira: 'さるもきからおちる', roma: 'sarumokikaraotiru', label: '猿も木から落ちる', emoji: '🐒' },
-                { hira: 'いぬもあるけばぼうにあたる', roma: 'inumoarukebabouniataru', label: '犬も歩けば棒に当たる', emoji: '🐕' },
+            { rank: 9, title: '句読点を含む短文', emoji: '📝', words: [
+                { hira: 'きょうは、いいおてんきです。', roma: 'kyouha,iiotennkidesu.', label: '句読点をうとう', emoji: '☀️' },
+                { hira: 'あさ、はやくおきました。', roma: 'asa,hayakuokimashita.', label: '句読点をうとう', emoji: '🌅' },
+                { hira: 'ねこが、にわであそんでいます。', roma: 'nekoga,niwadeasonndeimasu.', label: '句読点をうとう', emoji: '🐱' },
+                { hira: 'あしたは、えんそくにいきます。', roma: 'ashitaha,ennsokuniikimasu.', label: '句読点をうとう', emoji: '🎒' },
+                { hira: 'みんなで、うたをうたいました。', roma: 'minnnade,utawoutaimashita.', label: '句読点をうとう', emoji: '🎵' }
+            ]},
+            { rank: 8, title: 'ことわざ・四字熟語', emoji: '📜', words: [
+                { hira: 'さるもきからおちる', roma: 'sarumokikaraochiru', label: '猿も木から落ちる', emoji: '🐒' },
+                { hira: 'いっせきにちょう', roma: 'issekinichou', label: '一石二鳥', emoji: '🪨' },
+                { hira: 'ななころびやおき', roma: 'nanakorobiyaoki', label: '七転び八起き', emoji: '💪' },
                 { hira: 'はなよりだんご', roma: 'hanayoridanngo', label: '花より団子', emoji: '🍡' },
-                { hira: 'ねこのてをかりたい', roma: 'nekonotewokaritai', label: '猫の手を借りたい', emoji: '🐈' },
-                { hira: 'いしのうえにもさんねん', roma: 'isinouenimosannnenn', label: '石の上にも三年', emoji: '🪨' }
+                { hira: 'いそがばまわれ', roma: 'isogabamaware', label: '急がば回れ', emoji: '🐢' }
             ]},
-            { rank: 5, title: 'すこしながいぶん', emoji: '🔥', words: [
-                { hira: 'まいにちれんしゅうするとじょうずになる', roma: 'mainitirennsyuusurutozyouzuninaru', label: '毎日練習すると上手になる', emoji: '✨' },
-                { hira: 'ゆめに向かってあきらめずにすすもう', roma: 'yumenimukatteakiramezunisuusumou', label: '夢に向かってあきらめずに進もう', emoji: '🚀' },
-                { hira: 'ありがとうのきもちをつたえよう', roma: 'arigatounokimotiwotutaeyou', label: 'ありがとうの気持ちを伝えよう', emoji: '💌' },
-                { hira: 'あしたはきょうよりいいひになる', roma: 'asitahakyouyoriiihininaru', label: '明日は今日よりいい日になる', emoji: '🌅' }
+            { rank: 7, title: '学校の生活・日常会話', emoji: '🎒', words: [
+                { hira: 'こくごのじゅぎょうでは、かんじをならいました。', roma: 'kokugonojugyoudeha,kannjiwonaraimashita.', label: '国語の授業', emoji: '📖' },
+                { hira: 'きゅうしょくのじかんに、みんなでたべました。', roma: 'kyuushokunojikannni,minnnadetabemashita.', label: '給食の時間', emoji: '🍛' },
+                { hira: 'ひるやすみに、こうていでさっかーをしました。', roma: 'hiruyasumini,kouteidesakka-woshimashita.', label: '昼休みのサッカー', emoji: '⚽' },
+                { hira: 'かえったら、しゅくだいをさきにやります。', roma: 'kaettara,shukudaiwosakiniyarimasu.', label: '帰ったら宿題', emoji: '✏️' },
+                { hira: 'あしたのじかんわりを、かばんにいれました。', roma: 'ashitanojikannwariwo,kabannniiremashita.', label: '明日の時間割', emoji: '🎒' }
             ]},
-            { rank: 4, title: 'タイピングマスターの道', emoji: '⚔️', words: [
-                { hira: 'キーボードをみないでうてるようになろう', roma: 'ki-bo-dowominaideuteruyouninarou', label: 'タッチタイピングをめざそう', emoji: '⌨️' },
-                { hira: 'ホームポジションをいつもいしきしよう', roma: 'ho-mupozisyonnwoitumoishikisiyou', label: '基本のゆびの位置', emoji: '🙌' },
-                { hira: 'はやさよりもせいかくさがたいせつだよ', roma: 'hayasayorimoseikakusagataisetudayo', label: 'ミスなくうとう', emoji: '🎯' }
+            { rank: 6, title: '少し長めの文章', emoji: '🔥', words: [
+                { hira: 'がっこうのきょうしつでは、きょうもみんながしゅうちゅうしてべんきょうしています。', roma: 'gakkounokyoushitsudeha,kyoumominnnagashuuchuushitebennkyoushiteimasu.', label: '教室の様子', emoji: '🏫' },
+                { hira: 'しゃしんをとったら、じゃがいもほりのきろくをかきました。', roma: 'shashinnwotottara,jagaimohorinokirokuwokakimashita.', label: '写真と記録', emoji: '📷' },
+                { hira: 'きゅうきゅうしゃが、びょういんのまえにとまりました。', roma: 'kyuukyuushaga,byouinnnomaenitomarimashita.', label: '救急車', emoji: '🚑' }
             ]},
-            { rank: 3, title: 'スーパータイピスト', emoji: '🦅', words: [
-                { hira: 'たくさんのもじを正確にうてるなんてすごい', roma: 'takusannnomoziwoseikakuniuterunantesugoi', label: 'すごい集中力！', emoji: '💪' },
-                { hira: 'どんなながいぶんしょうもこわくないよ', roma: 'donnnanagaibunnsyoumokowakunaiyo', label: '自信をもっていこう', emoji: '😎' },
-                { hira: 'あとすこしででんせつのいちきゅうだ', roma: 'atosukosidedennsetunoitikyuuda', label: 'ゴールは目の前！', emoji: '🏁' }
+            { rank: 5, title: '長文チャレンジ①', emoji: '🚀', words: [
+                { hira: 'まいにちれんしゅうすると、キーボードをみないでうてるようになります。', roma: 'mainitirennshuusuruto,ki-bo-dowominaideuteruyouninarimasu.', label: '毎日練習しよう', emoji: '✨' },
+                { hira: 'あさおきて、かおをあらって、げんきにがっこうへいきました。', roma: 'asaokite,kaowoaratte,gennkinigakkouheikimashita.', label: '朝の様子', emoji: '🌅' },
+                { hira: 'たのしいえんそくのひは、みんなのえがおがいっぱいでした。', roma: 'tanoshiiennsokunohiha,minnnnanoegaogaippaideshita.', label: '遠足の日', emoji: '🎒' }
             ]},
-            { rank: 2, title: 'たいぴんぐのたつじん', emoji: '🐉', words: [
-                { hira: 'きみのゆびさきはかぜのようにすばやいね', roma: 'kiminoyubisakihakazenoyounisubayaine', label: '達人のスピード', emoji: '🌪️' },
-                { hira: 'むずかしいことわざもすらすらうてるぞ', roma: 'muzukasiikotowazamosurasurauteruzo', label: 'どんな言葉もクリア', emoji: '🧠' },
-                { hira: 'さあいよいよさいごのちょうせんだ', roma: 'saaiyoiyosaigonotyousennda', label: 'いざ1級へ！', emoji: '🔥' }
+            { rank: 4, title: '長文チャレンジ②', emoji: '⚔️', words: [
+                { hira: 'むかしむかし、あるところに、ちいさなむらがありました。むらのひとびとは、たすけあってくらしていました。', roma: 'mukashimukashi,arutokoroni,chiisanamuragaarimashita.muranohitobitoha,tasukeattekurashiteimashita.', label: '物語の一節', emoji: '📖' },
+                { hira: 'しょくぶつは、ひかりとみずをつかって、じぶんのからだをつくるためのえいようをうみだします。', roma: 'shokubutsuha,hikaritomizuwotsukatte,jibunnnokaradawotsukurutameno eiyouwoumidashimasu.', label: '説明文', emoji: '🌱' },
+                { hira: 'ちきゅうのまわりを、つきがまわっています。そのため、つきのみえかたがすこしずつかわります。', roma: 'chikyuuunomawariwo,tsukigamawatteimasu.sonotame,tsukinomiekatagasukoshizutsukawarimasu.', label: '説明文', emoji: '🌙' }
             ]},
-            { rank: 1, title: 'でんせつのタイピング王', emoji: '👑', words: [
-                { hira: 'ついにさんじゅうきゅうからいちきゅうまでクリアした', roma: 'tuinisannzyuukyuukaraitikyuumadekuriasita', label: '全30ステージ制覇！', emoji: '🏆' },
-                { hira: 'きみはせかいいちのタイピングアドベンチャーのゆうしゃだ', roma: 'kimihasekaiitinotaipinnguadobenntya-noyuusyada', label: '冒険の勇者', emoji: '👑' },
-                { hira: 'これからもたのしくキーボードでまなびつづけよう', roma: 'korekaramotanosikuki-bo-dodemanabitudukeyou', label: 'おめでとう！', emoji: '🎉' }
+            { rank: 3, title: '記号ミックス', emoji: '🦅', words: [
+                { hira: 'すごい！やったね？', roma: 'sugoi!yattane?', label: '！と？をうとう', emoji: '🎉' },
+                { hira: '「おはよう！」と、げんきにあいさつした。', roma: '「ohayou!」to,gennkiniaisatsushita.', label: 'かぎかっこをうとう', emoji: '👋' },
+                { hira: 'あした(どようび)は、10じにあつまろう。', roma: 'ashita(doyoubi)ha,10jiniatsumarou.', label: 'かっこをうとう', emoji: '📅' },
+                { hira: 'キー-ボードのれんしゅう、がんばろう！', roma: 'ki--bo-donorennshuu,gannbarou!', label: 'ハイフンと！', emoji: '⌨️' }
+            ]},
+            { rank: 2, title: '数字・記号・長文の総合問題', emoji: '🐉', words: [
+                { hira: 'れんらく：あしたの9じ30ぷんに、たいいくかんへあつまってください。もちものは、うわばきとすいとうです。', roma: 'rennraku:ashitano9ji30punni,taiikukannheatsumettekudasai.mochimonoha,uwabakitosuitoudesu.', label: '案内文', emoji: '📢' },
+                { hira: 'メモ：かいものリストは、ぎゅうにゅう2ほん、たまご10こ、ぱん1ふくろです。', roma: 'memo:kaimonorisutoha,gyuunnyuu2honn,tamago10ko,pann1hukurodesu.', label: '買い物メモ', emoji: '🛒' },
+                { hira: 'おしらせ：らいしゅうのげつようび(12がつ28にち)は、としょかんがおやすみです。', roma: 'oshirase:raishuunogetsuyoubi(12gatsu28nichi)ha,toshokangaoyasumidesu.', label: 'お知らせ', emoji: '📚' }
+            ]},
+            { rank: 1, title: '総合マスター課題', emoji: '👑', words: [
+                { hira: 'ついに30きゅうから1きゅうまで、すべてのもんだいをクリアしました！キーボードをみないで、はやく、せいかくにうてるようになりましたね。', roma: 'tsuini30kyuukara1kyuumade,subetenomonndaiwokuriashimashita!ki-bo-dowominaide,hayaku,seikakuniuteruyouninarimashitane.', label: '全30ステージ制覇！', emoji: '🏆' },
+                { hira: '「れんしゅうは、うそをつかない。」まいにちすこしずつつづけることで、きみのゆびさきはかぜのようにすばやくなります。', roma: '「rennshuuha,usowotsukanai.」mainitisukoshizutsutsuzukerukotode,kiminoyubisakihakazenoyounisubayakunarimasu.', label: '総合マスター', emoji: '👑' },
+                { hira: 'これからも、がっこうのべんきょうや、じぶんのしらべものに、タイピングをいかしていきましょう！', roma: 'korekaramo,gakkounobennkyouya,jibunnnoshirabemononi,taipinnguwoikashiteikimashou!', label: 'おめでとう！', emoji: '🎉' }
             ]}
         ];
 
