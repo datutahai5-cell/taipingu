@@ -104,6 +104,11 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
+            <!-- コインバッジ -->
+            <button onclick="openTown()" class="bg-yellow-100 border-2 border-yellow-300 rounded-xl px-3 py-1.5 flex items-center gap-1.5 shadow-inner btn-pop" title="まちづくり">
+                <span class="text-lg">🪙</span>
+                <span id="coinCount" class="font-black text-yellow-700 text-sm sm:text-base">0</span>
+            </button>
             <!-- クリア数バッジ -->
             <div class="bg-amber-100 border-2 border-amber-300 rounded-xl px-3 py-1.5 flex items-center gap-1.5 shadow-inner">
                 <span class="text-lg">🏅</span>
@@ -124,6 +129,9 @@
                             🗺️ ぼうけんマップ（級をえらんでね）
                         </h2>
                     </div>
+                    <button onclick="openTown()" class="btn-pop bg-gradient-to-r from-emerald-400 to-teal-500 text-white font-black px-5 py-2.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
+                        <span>🏘️</span> まちづくり
+                    </button>
                     <button onclick="startNextUncleared()" class="btn-pop bg-gradient-to-r from-orange-400 to-pink-500 text-white font-black px-5 py-2.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
                         <span>▶️</span> つぎの級にチャレンジ！
                     </button>
@@ -136,6 +144,28 @@
             </div>
         </section>
 
+
+
+        <!-- まちづくり画面 -->
+        <section id="screen-town" class="w-full hidden flex-col items-center gap-4">
+            <div class="w-full bg-gradient-to-b from-sky-100 to-emerald-50 rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-emerald-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="text-xl sm:text-2xl font-black text-emerald-700">🏘️ まちづくり</h2>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-yellow-100 border-2 border-yellow-300 rounded-xl px-3 py-1.5 font-black text-yellow-700">🪙 <span id="townCoinCount">0</span></span>
+                        <button onclick="showScreen('map')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-black px-4 py-2 rounded-2xl text-sm">◀ マップへ</button>
+                    </div>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-500 mb-3">タイピングでもらったコインで、たてものをたてよう！ たてものをえらんで、空いている土地をタップしてね。</p>
+
+                <!-- 街の土地（6×4） -->
+                <div id="townGrid" class="grid grid-cols-6 gap-1.5 sm:gap-2 bg-emerald-200/70 rounded-2xl p-2 sm:p-3 border-2 border-emerald-300 mb-4"></div>
+
+                <!-- 建物カタログ -->
+                <div id="buildingCatalog" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+                <p id="townMessage" class="text-center font-black text-emerald-700 mt-3 min-h-[1.5em]"></p>
+            </div>
+        </section>
 
         <!-- 1.5 モード選択画面 -->
         <section id="screen-mode" class="w-full hidden flex-col items-center gap-4">
@@ -294,6 +324,8 @@
                         <div id="resWeak" class="mt-2 text-sm text-red-500"></div>
                     </div>
                 </div>
+
+                <p id="resCoins" class="font-black text-yellow-600 text-lg mb-4"></p>
 
                 <!-- アクションボタン -->
                 <div class="flex flex-col sm:flex-row gap-3 justify-center">
@@ -542,6 +574,104 @@
         // ==========================================
         let progressData = {}; // { 30: { stars: 3, bestScore: 1200 }, ... }
 
+        // まちづくり：コインと土地
+        const BUILDINGS = [
+            { id: 'tree',   emoji: '🌳', name: '木',       price: 10 },
+            { id: 'flower', emoji: '🌷', name: '花ばたけ', price: 15 },
+            { id: 'house',  emoji: '🏠', name: '家',       price: 50 },
+            { id: 'shop',   emoji: '🏪', name: 'お店',     price: 80 },
+            { id: 'park',   emoji: '⛲', name: '公園',     price: 100 },
+            { id: 'school', emoji: '🏫', name: '学校',     price: 150 },
+            { id: 'hospital', emoji: '🏥', name: '病院',   price: 200 },
+            { id: 'station', emoji: '🚉', name: '駅',      price: 250 },
+            { id: 'ferris', emoji: '🎡', name: '観覧車',   price: 350 },
+            { id: 'castle', emoji: '🏰', name: 'お城',     price: 500 }
+        ];
+        const TOWN_PLOTS = 24; // 6×4
+        let townData = { coins: 0, plots: {} }; // plots: { 土地番号: 建物id }
+        let selectedBuilding = null;
+
+        function loadTown() {
+            try {
+                const saved = localStorage.getItem('kids_typing_town_v1');
+                if (saved) townData = Object.assign({ coins: 0, plots: {} }, JSON.parse(saved));
+            } catch (e) { console.warn('まちデータの読み込みに失敗しました', e); }
+            updateCoinDisplay();
+        }
+        function saveTown() {
+            try { localStorage.setItem('kids_typing_town_v1', JSON.stringify(townData)); }
+            catch (e) { console.warn('まちデータの保存に失敗しました', e); }
+            updateCoinDisplay();
+        }
+        function updateCoinDisplay() {
+            document.getElementById('coinCount').textContent = townData.coins;
+            const t = document.getElementById('townCoinCount');
+            if (t) t.textContent = townData.coins;
+        }
+        function openTown() {
+            selectedBuilding = null;
+            document.getElementById('townMessage').textContent = '';
+            renderTown();
+            showScreen('town');
+        }
+        function renderTown() {
+            updateCoinDisplay();
+            const grid = document.getElementById('townGrid');
+            grid.innerHTML = '';
+            for (let i = 0; i < TOWN_PLOTS; i++) {
+                const b = BUILDINGS.find(x => x.id === townData.plots[i]);
+                const cell = document.createElement('button');
+                cell.className = 'aspect-square rounded-xl border-2 flex items-center justify-center text-2xl sm:text-4xl btn-pop ' +
+                    (b ? 'bg-white border-emerald-300' : 'bg-emerald-100/80 border-dashed border-emerald-300 hover:bg-emerald-50');
+                cell.textContent = b ? b.emoji : '';
+                cell.title = b ? b.name : '空いている土地';
+                cell.onclick = () => tapPlot(i);
+                grid.appendChild(cell);
+            }
+            const catalog = document.getElementById('buildingCatalog');
+            catalog.innerHTML = '';
+            BUILDINGS.forEach(b => {
+                const btn = document.createElement('button');
+                const afford = townData.coins >= b.price;
+                btn.className = 'rounded-2xl border-2 p-2 text-center btn-pop ' +
+                    (selectedBuilding === b.id ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-300'
+                     : afford ? 'bg-white border-slate-200' : 'bg-slate-100 border-slate-200 opacity-50');
+                btn.innerHTML = `<div class="text-3xl">${b.emoji}</div>
+                    <div class="text-xs font-black text-slate-700">${b.name}</div>
+                    <div class="text-xs font-black text-yellow-600">🪙 ${b.price}</div>`;
+                btn.onclick = () => {
+                    selectedBuilding = selectedBuilding === b.id ? null : b.id;
+                    document.getElementById('townMessage').textContent = selectedBuilding
+                        ? `${b.emoji} ${b.name}をえらんだよ。土地をタップしてね！` : '';
+                    renderTown();
+                };
+                catalog.appendChild(btn);
+            });
+        }
+        function tapPlot(i) {
+            const msg = document.getElementById('townMessage');
+            if (townData.plots[i]) {
+                // 建っている土地をタップしたら取り壊し（コインは戻らない）
+                delete townData.plots[i];
+                msg.textContent = 'たてものを取り壊したよ。';
+                saveTown(); renderTown();
+                return;
+            }
+            if (!selectedBuilding) {
+                msg.textContent = 'まず下から、たてたいものをえらんでね。';
+                return;
+            }
+            const b = BUILDINGS.find(x => x.id === selectedBuilding);
+            if (townData.coins < b.price) {
+                msg.textContent = `コインが足りないよ（あと ${b.price - townData.coins}🪙）。タイピングで集めよう！`;
+                return;
+            }
+            townData.coins -= b.price;
+            townData.plots[i] = b.id;
+            msg.textContent = `${b.emoji} ${b.name}が建ったよ！`;
+            saveTown(); renderTown();
+        }
+
         let currentLevel = null;
         let currentMode = 'jishu'; // jishu=自主トレ / renshu=練習試合 / shiai=試合
         let selectedRank = 30;
@@ -588,6 +718,8 @@
             document.getElementById('screen-map').classList.add('hidden');
             document.getElementById('screen-mode').classList.add('hidden');
             document.getElementById('screen-mode').classList.remove('flex');
+            document.getElementById('screen-town').classList.add('hidden');
+            document.getElementById('screen-town').classList.remove('flex');
             document.getElementById('screen-play').classList.add('hidden');
             document.getElementById('screen-result').classList.add('hidden');
 
@@ -595,8 +727,8 @@
             if (name === 'play') {
                 document.getElementById('screen-play').classList.add('flex');
                 isPlaying = true;
-            } else if (name === 'mode') {
-                document.getElementById('screen-mode').classList.add('flex');
+            } else if (name === 'mode' || name === 'town') {
+                document.getElementById(`screen-${name}`).classList.add('flex');
                 isPlaying = false;
             } else {
                 isPlaying = false;
@@ -1018,6 +1150,15 @@
                 }
             }
 
+            // コイン付与：自主トレ5・練習試合10・試合は勝ち30／負け10＋星×5
+            const earnedCoins = currentMode === 'jishu' ? 5
+                : currentMode === 'renshu' ? 10
+                : (isWin ? 30 : 10) + stars * 5;
+            townData.coins += earnedCoins;
+            saveTown();
+            document.getElementById('resCoins').textContent =
+                `🪙 +${earnedCoins}コイン！（持っているコイン：${townData.coins}）`;
+
             // 結果画面の反映
             const modeLabel = MODE_LABELS[currentMode];
             document.getElementById('resultSub').textContent = currentMode === 'shiai'
@@ -1118,6 +1259,7 @@
         // 初期化
         window.onload = () => {
             loadProgress();
+            loadTown();
             buildKeyboard();
             renderMap();
         };
