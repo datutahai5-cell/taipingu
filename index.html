@@ -694,7 +694,7 @@
                 const variant = Math.abs(seed || 0) % imgList.length;
                 const src = imgList[variant];
                 // 絵柄によって建物の中心がずれるものは位置を補正する
-                const offsets = { 'mansion-1': [9, 3], 'mansion-0': [0, 2] };
+                const offsets = { 'mansion-1': [-9, 3], 'mansion-0': [0, 2] };
                 const [ox, oy] = offsets[`${id}-${variant}`] || [0, 0];
                 const sizes = { tree: [42, 50], house: [58, 52], mansion: [56, 52], factory: [60, 54],
                     library: [54, 52], building: [50, 66], tower: [46, 74], school: [62, 54],
