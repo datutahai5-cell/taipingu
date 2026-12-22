@@ -161,6 +161,10 @@
                 <!-- 街の様子（アイソメトリック表示） -->
                 <div id="townScene" class="rounded-2xl overflow-hidden border-2 border-emerald-300 mb-4 shadow-inner"></div>
 
+                <div class="flex gap-2 mb-3">
+                    <button id="trialBtn" onclick="toggleTrial()" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-black px-4 py-2.5 rounded-2xl text-sm btn-pop">🧪 おためしモード（完成形を見る）</button>
+                    <button id="trialShuffleBtn" onclick="shuffleTrial()" class="hidden bg-violet-500 hover:bg-violet-600 text-white font-black px-4 py-2.5 rounded-2xl text-sm btn-pop">🎲 ならびかえ</button>
+                </div>
                 <!-- 建物カタログ -->
                 <div id="buildingCatalog" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
                 <p id="townMessage" class="text-center font-black text-emerald-700 mt-3 min-h-[1.5em]"></p>
@@ -599,6 +603,28 @@
         const TOWN_PLOTS = 36; // 6×6
         let townData = { coins: 0, plots: {} }; // plots: { 土地番号: 建物id }
         let selectedBuilding = null;
+        let trialPlots = null; // おためしモード中だけ使う土地（保存しない）
+        function toggleTrial() {
+            const msg = document.getElementById('townMessage');
+            if (trialPlots) {
+                trialPlots = null;
+                msg.textContent = 'おためしモードを終わったよ。自分のまちに戻ったね。';
+            } else {
+                shuffleTrial(true);
+                msg.textContent = '🧪 おためしモード中！ コインは減らないし、保存もされないよ。';
+            }
+            document.getElementById('trialBtn').textContent = trialPlots ? '🧪 おためしモードを終わる' : '🧪 おためしモード（完成形を見る）';
+            document.getElementById('trialShuffleBtn').classList.toggle('hidden', !trialPlots);
+            renderTown();
+        }
+        function shuffleTrial(silent) {
+            // 完成形の見本：全ての土地にランダムに建てる（安いもの多め、高いもの少なめ）
+            const bag = [];
+            BUILDINGS.forEach(b => { const n = b.price <= 100 ? 4 : b.price <= 300 ? 2 : 1; for (let k = 0; k < n; k++) bag.push(b.id); });
+            trialPlots = {};
+            for (let i = 0; i < TOWN_PLOTS; i++) trialPlots[i] = bag[Math.floor(Math.random() * bag.length)];
+            if (!silent) renderTown();
+        }
 
         function loadTown() {
             try {
@@ -858,7 +884,7 @@
             let tiles = '', buildingsSvg = '';
             order.forEach(i => {
                 const { x, y } = plotCenter(i);
-                const b = BUILDINGS.find(v => v.id === townData.plots[i]);
+                const b = BUILDINGS.find(v => v.id === (trialPlots || townData.plots)[i]);
                 tiles += `<polygon points="${x},${y - tileH / 2} ${x + tileW / 2},${y} ${x},${y + tileH / 2} ${x - tileW / 2},${y}"
                     fill="${b ? 'rgba(255,255,255,0.10)' : 'rgba(255,255,255,0.05)'}"
                     stroke="rgba(255,255,255,${b ? '0.18' : '0.35'})" stroke-width="1.5" stroke-dasharray="${b ? '0' : '6 5'}"
@@ -880,7 +906,7 @@
             catalog.innerHTML = '';
             BUILDINGS.forEach(b => {
                 const btn = document.createElement('button');
-                const afford = townData.coins >= b.price;
+                const afford = trialPlots || townData.coins >= b.price;
                 btn.className = 'rounded-2xl border-2 p-2 text-center btn-pop ' +
                     (selectedBuilding === b.id ? 'bg-yellow-100 border-yellow-400 ring-2 ring-yellow-300'
                      : afford ? 'bg-white border-slate-200' : 'bg-slate-100 border-slate-200 opacity-50');
@@ -898,6 +924,12 @@
         }
         function tapPlot(i) {
             const msg = document.getElementById('townMessage');
+            if (trialPlots) {
+                if (selectedBuilding) trialPlots[i] = selectedBuilding;
+                else delete trialPlots[i];
+                renderTown();
+                return;
+            }
             if (townData.plots[i]) {
                 // 建っている土地をタップしたら取り壊し（コインは戻らない）
                 delete townData.plots[i];
