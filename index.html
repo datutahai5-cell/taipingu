@@ -185,7 +185,7 @@
 
                 <!-- ローマ字表示エリア -->
                 <div id="displayRomaji" class="text-xl sm:text-3xl font-mono font-black tracking-widest bg-slate-50 px-5 py-2.5 rounded-2xl border-2 border-slate-200 flex flex-wrap justify-center">
-                    <span id="romajiTyped" class="text-slate-300"></span><span id="romajiCurrent" class="text-pink-500 underline decoration-4 underline-offset-4 bg-pink-50 px-0.5 rounded">A</span><span id="romajiRest" class="text-slate-600">IUEO</span>
+                    <span id="romajiTyped" class="text-slate-300"></span><span id="romajiCurrent" class="text-pink-500 underline decoration-4 underline-offset-4 bg-pink-50 px-0.5 rounded">a</span><span id="romajiRest" class="text-slate-600">iueo</span>
                 </div>
 
                 <!-- モバイル用隠し入力フォーム（タッチキーボード対応） -->
@@ -266,13 +266,16 @@
         // ==========================================
         // 1. キーボード配列データ
         // ==========================================
+        // 学校のChromebook（日本語キーボード）と同じ配置。小文字表記＋かな併記
+        // 各キーは [打つ文字, かな] 。記号はそのキーの位置に置く
         const KEYBOARD_ROWS = [
-            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-'],
-            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
-            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
-            ['Z', 'X', 'C', 'V', 'B', 'N', 'M'],
-            [';', ',', '.', '!', '?', ':', '[', ']', '(', ')']
+            [['1','ぬ'],['2','ふ'],['3','あ'],['4','う'],['5','え'],['6','お'],['7','や'],['8','ゆ'],['9','よ'],['0','わ'],['-','ほ'],['^','へ'],['\\','ー']],
+            [['q','た'],['w','て'],['e','い'],['r','す'],['t','か'],['y','ん'],['u','な'],['i','に'],['o','ら'],['p','せ'],['@','゛'],['[','゜']],
+            [['a','ち'],['s','と'],['d','し'],['f','は'],['g','き'],['h','く'],['j','ま'],['k','の'],['l','り'],[';','れ'],[':','け'],[']','む']],
+            [['z','つ'],['x','さ'],['c','そ'],['v','ひ'],['b','こ'],['n','み'],['m','も'],[',','ね'],['.','る'],['/','め'],['\\','ろ']]
         ];
+        // Shiftと一緒に押す記号 → 押すキー
+        const SHIFT_KEY_MAP = { '!':'1', '"':'2', '#':'3', '$':'4', '%':'5', '&':'6', "'":'7', '(':'8', ')':'9', '=':'-', '~':'^', '|':'\\', '`':'@', '{':'[', '+':';', '*':':', '}':']', '<':',', '>':'.', '?':'/', '_':'\\' };
 
         // ==========================================
         // 2. 30級〜1級 問題データ
@@ -576,26 +579,36 @@
             KEYBOARD_ROWS.forEach((row, rIdx) => {
                 const rowDiv = document.createElement('div');
                 rowDiv.className = 'flex justify-center gap-1 sm:gap-1.5 w-full';
-                // ホームポジション感を出すインデント
-                if (rIdx === 1) rowDiv.style.paddingLeft = '2%';
-                if (rIdx === 2) rowDiv.style.paddingLeft = '4%';
-                if (rIdx === 3) rowDiv.style.paddingLeft = '7%';
+                // 実機と同じ段のずれ
+                if (rIdx === 1) rowDiv.style.paddingLeft = '3%';
+                if (rIdx === 2) rowDiv.style.paddingLeft = '5%';
+                if (rIdx === 3) rowDiv.style.paddingLeft = '8%';
 
-                row.forEach(char => {
+                row.forEach(([char, kana]) => {
                     const keyDiv = document.createElement('div');
                     keyDiv.id = `key-${char}`;
-                    keyDiv.textContent = char;
-                    keyDiv.className = 'key-cap w-7 h-9 sm:w-10 sm:h-11 md:w-11 md:h-12 bg-white border-2 border-slate-200 rounded-lg sm:rounded-xl flex items-center justify-center font-mono font-black text-xs sm:text-base text-slate-600 relative';
-                    
-                    // ホームポジション(F, J)にポチ印
-                    if (char === 'F' || char === 'J') {
+                    keyDiv.className = 'key-cap w-6 h-9 sm:w-9 sm:h-11 md:w-10 md:h-12 bg-white border-2 border-slate-200 rounded-lg sm:rounded-xl flex flex-col items-center justify-center font-mono font-black text-slate-600 relative leading-none';
+                    const main = document.createElement('span');
+                    main.textContent = char;
+                    main.className = 'text-xs sm:text-base';
+                    const sub = document.createElement('span');
+                    sub.textContent = kana;
+                    sub.className = 'text-[8px] sm:text-[10px] font-bold text-slate-400 mt-0.5';
+                    keyDiv.appendChild(main);
+                    keyDiv.appendChild(sub);
+
+                    // ホームポジション(f, j)にポチ印
+                    if (char === 'f' || char === 'j') {
                         const dot = document.createElement('div');
-                        dot.className = 'w-2 h-0.5 bg-slate-400 rounded-full absolute bottom-1';
+                        dot.className = 'w-2 h-0.5 bg-slate-400 rounded-full absolute bottom-0.5';
                         keyDiv.appendChild(dot);
                     }
 
-                    // タッチ操作でも押せるようにする
-                    keyDiv.onclick = () => handleKeyInput(char.toLowerCase());
+                    // タッチ操作でも押せるようにする（Shift記号が正解のときはその記号として扱う）
+                    keyDiv.onclick = () => {
+                        const expected = remainingRoma().charAt(0);
+                        handleKeyInput(SHIFT_KEY_MAP[expected] === char ? expected : char);
+                    };
                     rowDiv.appendChild(keyDiv);
                 });
                 container.appendChild(rowDiv);
@@ -605,7 +618,7 @@
         function highlightKey(char) {
             document.querySelectorAll('.key-cap.active').forEach(el => el.classList.remove('active'));
             if (!char) return;
-            const keyChar = /[a-z]/.test(char) ? char.toUpperCase() : char;
+            const keyChar = SHIFT_KEY_MAP[char] || char;
             const keyEl = document.getElementById(`key-${keyChar}`);
             if (keyEl) keyEl.classList.add('active');
         }
@@ -807,9 +820,9 @@
             document.getElementById('displayHiragana').textContent = word.hira;
 
             const rest = remainingRoma();
-            document.getElementById('romajiTyped').textContent = typedActual.toUpperCase();
-            document.getElementById('romajiCurrent').textContent = (rest.charAt(0) || '').toUpperCase();
-            document.getElementById('romajiRest').textContent = rest.slice(1).toUpperCase();
+            document.getElementById('romajiTyped').textContent = typedActual.toLowerCase();
+            document.getElementById('romajiCurrent').textContent = (rest.charAt(0) || '').toLowerCase();
+            document.getElementById('romajiRest').textContent = rest.slice(1).toLowerCase();
 
             highlightKey(rest.charAt(0));
 
